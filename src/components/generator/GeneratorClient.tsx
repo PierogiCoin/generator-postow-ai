@@ -73,12 +73,21 @@ export function GeneratorClient() {
   const appHandlers = useAppHandlers(notificationSystem.addToast, notificationSystem.addNotification);
   const { confirm, confirmDialogProps } = useConfirm();
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth > 1024);
-  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
+  const [mounted, setMounted] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<'form' | 'result'>('form');
 
   const [prefillData, setPrefillData] = useState<Partial<FormData> | null>(null);
   const [autoGenerateSlot, setAutoGenerateSlot] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    if (typeof window !== 'undefined') {
+      setIsMobile(window.innerWidth < 1024);
+      setIsSidebarOpen(window.innerWidth >= 1024 && !useGenerationStore.getState().result);
+    }
+  }, []);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -87,6 +96,7 @@ export function GeneratorClient() {
   }, [user?.id]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(max-width: 1023px)');
     const update = () => setIsMobile(mq.matches);
     update();
@@ -201,7 +211,7 @@ export function GeneratorClient() {
               </button>
           )}
 
-          <div className={`w-full transition-all duration-300 ${isResultVisible && !isMobile ? 'page-work-grid page-work-grid-equal' : ''}`}>
+          <div className={`w-full transition-all duration-300 ${isResultVisible && !isMobile ? 'grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8 items-start' : ''}`}>
               {isResultVisible && isMobile && (
                   <div
                       className="lg:hidden sticky top-[4.5rem] z-30 mb-4 flex p-1 rounded-xl bg-slate-100/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-white/10 backdrop-blur-md shadow-sm"
@@ -233,21 +243,39 @@ export function GeneratorClient() {
               )}
 
               {showFormColumn && (
-              <div className={`w-full ${!isResultVisible ? 'max-w-3xl mx-auto' : ''}`}>
+              <div className={`w-full ${!isResultVisible ? 'max-w-3xl mx-auto' : 'xl:col-span-5'}`}>
                   {!isResultVisible && (
-                      <header className="mb-5 sm:mb-6">
-                          <p
-                              className="text-[11px] font-semibold uppercase tracking-[0.18em] mb-1"
-                              style={{ color: 'var(--hero-accent)' }}
-                          >
-                              {t('generatorView.eyebrow', 'Twórz')}
-                          </p>
-                          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                              {t('generatorView.title', 'Generator treści')}
-                          </h1>
-                          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-xl leading-relaxed">
-                              {t('generatorView.subtitle', 'Od tematu do gotowego posta — w szybkim trybie lub z pełną kontrolą.')}
-                          </p>
+                      <header className="mb-6">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/80 dark:border-white/10">
+                              <div>
+                                  <div className="flex items-center gap-2 mb-1">
+                                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                                      <p
+                                          className="text-[11px] font-bold uppercase tracking-[0.2em]"
+                                          style={{ color: 'var(--hero-accent)' }}
+                                      >
+                                          {t('generatorView.eyebrow', 'AI Studio 2026')}
+                                      </p>
+                                  </div>
+                                  <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+                                      {t('generatorView.title', 'Generator Postów i Treści')}
+                                  </h1>
+                                  <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xl leading-relaxed font-medium">
+                                      {t('generatorView.subtitle', 'Profesjonalne posty z dopasowaną grafiką w tonie Twojej marki — gotowe w 30 sekund.')}
+                                  </p>
+                              </div>
+
+                              <div className="flex items-center gap-2 self-start sm:self-center">
+                                  <div className="px-3.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2 text-xs font-bold text-emerald-400">
+                                      <span>⚡</span>
+                                      <span>{user?.credits ?? 500} kredytów</span>
+                                  </div>
+                                  <div className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#09121d] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold shadow-sm">
+                                      <span>Tryb: </span>
+                                      <span className="text-[var(--hero-accent)] font-bold">FLUX Ultra & Gemini Flash</span>
+                                  </div>
+                              </div>
+                          </div>
                       </header>
                   )}
 
@@ -321,7 +349,7 @@ export function GeneratorClient() {
               )}
 
               {showResultColumn && (
-                  <div id="generation-result" className="space-y-5 animate-fade-in content-auto lg:sticky lg:top-8 self-start min-w-0">
+                  <div id="generation-result" className="xl:col-span-7 space-y-5 animate-fade-in content-auto lg:sticky lg:top-8 self-start min-w-0">
                       {isLoading ? (
                           <SkeletonCard />
                       ) : (

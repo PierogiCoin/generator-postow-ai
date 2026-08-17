@@ -1,1 +1,1 @@
-export * from './social/index.js';
+export * from './social/index';

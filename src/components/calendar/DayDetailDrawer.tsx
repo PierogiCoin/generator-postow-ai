@@ -48,7 +48,7 @@ interface DayDetailDrawerProps {
 }
 
 function scoreStyles(score: number): string {
-  if (score >= 80) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+  if (score >= 80) return 'bg-[var(--hero-accent-soft)] text-[var(--hero-accent)] border-[color-mix(in_srgb,var(--hero-accent)_35%,transparent)]';
   if (score >= 50) return 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30';
   return 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30';
 }
@@ -108,7 +108,7 @@ function AiIdeasSection({
         <button
           type="button"
           onClick={onLoadSuggestions}
-          className="w-full p-4 rounded-lg border-2 border-dashed border-[var(--hero-accent)]/30 hover:border-[var(--hero-accent)]/60 hover:bg-[var(--hero-accent-soft)] transition-all text-center group"
+          className="w-full p-4 border border-dashed border-[color-mix(in_srgb,var(--hero-accent)_35%,transparent)] hover:border-[var(--hero-accent)] hover:bg-[var(--hero-accent-soft)] transition-colors text-center group"
         >
           <PlusCircleIcon className="w-8 h-8 mx-auto text-[var(--hero-accent)]/70 group-hover:text-[var(--hero-accent)] mb-2" />
           <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
@@ -119,21 +119,21 @@ function AiIdeasSection({
           </p>
         </button>
       ) : (
-        <ul className="space-y-2">
+        <ul className="flex flex-col gap-2">
           {suggestions.map((s, i) => {
             const config = platformConfig[s.platform] || platformConfig[Platform.Facebook];
             const Icon = config.icon;
             return (
               <li
                 key={`idea-${i}-${s.topic.slice(0, 12)}`}
-                className="p-3 rounded-xl bg-gradient-to-br from-slate-50 to-[var(--hero-accent-soft)] dark:from-[#071018]/60 dark:to-[var(--hero-accent-soft)] border border-slate-200 dark:border-slate-800"
+                className="p-3 border border-slate-200 dark:border-white/10 bg-[var(--hero-accent-soft)]"
               >
                 <div className="flex flex-wrap items-center gap-1.5 mb-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                     <Icon className={`w-3 h-3 ${config.iconColor}`} />
                     {s.platform}
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--hero-accent-soft)] text-[var(--hero-accent)]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 bg-[var(--hero-accent-soft)] text-[var(--hero-accent)]">
                     {formatLabel(s.format, t)}
                   </span>
                 </div>
@@ -145,14 +145,14 @@ function AiIdeasSection({
                   <button
                     type="button"
                     onClick={() => onAddSuggestionToPlan(s)}
-                    className="flex-1 text-xs font-bold py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-[var(--hero-accent)] text-slate-700 dark:text-slate-300"
+                    className="flex-1 text-xs font-bold py-2 border border-slate-200 dark:border-slate-700 hover:border-[var(--hero-accent)] text-slate-700 dark:text-slate-300"
                   >
                     {t('calendar.dayDrawer.addToPlan', 'Dodaj do planu')}
                   </button>
                   <button
                     type="button"
                     onClick={() => onSelectSuggestion(s)}
-                    className="flex-1 text-xs font-bold py-2 rounded-lg bg-[var(--hero-accent)] hover:brightness-110 text-white flex items-center justify-center gap-1"
+                    className="flex-1 text-xs font-bold py-2 bg-[var(--hero-accent)] hover:brightness-110 text-white flex items-center justify-center gap-1"
                   >
                     <SparklesIcon className="w-3.5 h-3.5" />
                     {t('calendar.useIdea', 'Użyj pomysłu')}
@@ -287,7 +287,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
           {t('calendar.dayDrawer.noScheduled', 'Brak zaplanowanych postów na ten dzień.')}
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="flex flex-col gap-2">
           {sortedPosts.map((post) => {
             const postPlatform = post.formData?.platform || Platform.Facebook;
             const config = platformConfig[postPlatform] || platformConfig[Platform.Facebook];
@@ -297,7 +297,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => onEditPost(post)}
-                  className="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 transition-colors"
+                  className="w-full text-left p-3 border border-slate-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.03] hover:border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)] transition-colors"
                 >
                   <div className="flex items-center gap-2">
                     <Icon className={`w-4 h-4 shrink-0 ${config.iconColor}`} />
@@ -330,7 +330,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
           {t('calendar.dayDrawer.noSlots', 'Brak slotów — uzupełnij plan lub wygeneruj pomysły AI.')}
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="flex flex-col gap-2">
           {sortedPlan.map((item) => {
             const config = platformConfig[item.platform] || platformConfig[Platform.Facebook];
             const Icon = config.icon;
@@ -338,15 +338,15 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
             return (
               <li
                 key={item.id}
-                className="p-3 rounded-xl border border-dashed border-[var(--hero-accent)]/35 bg-[var(--hero-accent-soft)]"
+                className="p-3 border border-dashed border-[color-mix(in_srgb,var(--hero-accent)_35%,transparent)] bg-[var(--hero-accent-soft)]"
               >
                 {isEditing ? (
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2">
                     <input
                       type="text"
                       value={editTopic}
                       onChange={(e) => setEditTopic(e.target.value)}
-                      className="w-full text-sm font-bold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2"
+                      className="w-full text-sm font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2"
                       placeholder={t('calendar.slot.topicPlaceholder', 'Temat slotu')}
                     />
                     <div className="flex gap-2">
@@ -354,12 +354,12 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
                         type="time"
                         value={editTime}
                         onChange={(e) => setEditTime(e.target.value)}
-                        className="flex-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2"
+                        className="flex-1 text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2"
                       />
                       <select
                         value={editPlatform}
                         onChange={(e) => setEditPlatform(e.target.value as Platform)}
-                        className="flex-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2"
+                        className="flex-1 text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2"
                       >
                         {Object.values(Platform).map((p) => (
                           <option key={p} value={p}>
@@ -372,14 +372,14 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
                       <button
                         type="button"
                         onClick={cancelSlotEdit}
-                        className="flex-1 text-xs font-bold py-2 rounded-lg border border-slate-200 dark:border-slate-700"
+                        className="flex-1 text-xs font-bold py-2 border border-slate-200 dark:border-slate-700"
                       >
                         {t('common.cancel', 'Anuluj')}
                       </button>
                       <button
                         type="button"
                         onClick={() => saveSlotEdit(item.id)}
-                        className="flex-1 text-xs font-bold py-2 rounded-lg bg-[var(--hero-accent)] text-white"
+                        className="flex-1 text-xs font-bold py-2 bg-[var(--hero-accent)] text-white"
                       >
                         {t('common.save', 'Zapisz')}
                       </button>
@@ -406,7 +406,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
                       <button
                         type="button"
                         onClick={() => startSlotEdit(item)}
-                        className="flex-1 min-w-[4.5rem] text-xs font-bold py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-[var(--hero-accent)] text-slate-700 dark:text-slate-300"
+                        className="flex-1 min-w-[4.5rem] text-xs font-bold py-2 border border-slate-200 dark:border-slate-700 hover:border-[var(--hero-accent)] text-slate-700 dark:text-slate-300"
                       >
                         {t('calendar.slot.edit', 'Edytuj')}
                       </button>
@@ -414,7 +414,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => onDuplicateSlot(item)}
-                          className="flex-1 min-w-[4.5rem] text-xs font-bold py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-[var(--hero-accent)] text-slate-700 dark:text-slate-300"
+                          className="flex-1 min-w-[4.5rem] text-xs font-bold py-2 border border-slate-200 dark:border-slate-700 hover:border-[var(--hero-accent)] text-slate-700 dark:text-slate-300"
                         >
                           {t('calendar.slot.duplicate', 'Duplikuj')}
                         </button>
@@ -423,7 +423,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => onDeleteSlot(item.id)}
-                          className="flex-1 min-w-[4.5rem] text-xs font-bold py-2 rounded-lg border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-500/10"
+                          className="flex-1 min-w-[4.5rem] text-xs font-bold py-2 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-500/10"
                         >
                           {t('common.delete', 'Usuń')}
                         </button>
@@ -431,7 +431,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
                       <button
                         type="button"
                         onClick={() => onGenerateSlot(item)}
-                        className="flex-[1.2] min-w-[5.5rem] text-xs font-bold py-2 rounded-lg bg-[var(--hero-accent)] hover:brightness-110 text-white flex items-center justify-center gap-1"
+                        className="flex-[1.2] min-w-[5.5rem] text-xs font-bold py-2 bg-[var(--hero-accent)] hover:brightness-110 text-white flex items-center justify-center gap-1"
                       >
                         <SparklesIcon className="w-3.5 h-3.5" />
                         {t('calendar.slot.generate', 'Generuj')}
@@ -461,17 +461,17 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
         aria-label={t('common.close', 'Zamknij')}
       />
 
-      <div className="relative w-full sm:max-w-md h-[min(92vh,720px)] sm:h-full sm:max-h-none flex flex-col bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-white/10 shadow-xl rounded-t-[1.75rem] sm:rounded-none sm:rounded-l-[1.75rem] overflow-hidden animate-slide-in sm:animate-slide-in-right">
+      <div className="relative w-full sm:max-w-md h-[min(92vh,720px)] sm:h-full sm:max-h-none flex flex-col bg-white dark:bg-[#0a1220] border-t sm:border-l border-slate-200/80 dark:border-white/10 shadow-xl overflow-hidden">
         <div className="sm:hidden flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+          <div className="w-10 h-1 bg-slate-300 dark:bg-slate-600" />
         </div>
 
-        <header className="shrink-0 px-5 pt-4 pb-3 border-b border-slate-200/80 dark:border-white/10 bg-gradient-to-br from-[var(--hero-accent)]/8 to-transparent">
+        <header className="shrink-0 px-5 pt-4 pb-3 border-b border-slate-200/80 dark:border-white/10">
           <div className="flex items-center gap-2 mb-3">
             <button
               type="button"
               onClick={onPrevDay}
-              className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
               aria-label={t('calendar.dayDrawer.prevDay', 'Poprzedni dzień')}
             >
               <ArrowLeftIcon className="w-4 h-4" />
@@ -487,7 +487,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
             <button
               type="button"
               onClick={onNextDay}
-              className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
               aria-label={t('calendar.dayDrawer.nextDay', 'Następny dzień')}
             >
               <ArrowRightIcon className="w-4 h-4" />
@@ -495,7 +495,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 shrink-0"
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 shrink-0"
             >
               <XMarkIcon className="w-5 h-5" />
             </button>
@@ -503,13 +503,13 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
 
           {hasCadenceTarget && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold ${scoreStyles(audit.score)}`}>
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-xs font-bold ${scoreStyles(audit.score)}`}>
                 {t('calendar.audit.score', 'Wynik')}: {audit.score}/100
               </span>
               {(['post', 'reel', 'story'] as const).map((type) => (
                 <span
                   key={type}
-                  className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400"
+                  className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400"
                 >
                   {type} {audit.slotsFilled[type]}/{audit.slotsTarget[type]}
                 </span>
@@ -518,9 +518,9 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
           )}
         </header>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-6 custom-scrollbar">
           {isEmptyDay && !isLoadingSuggestions && suggestions.length === 0 && (
-            <div className="p-4 rounded-lg bg-[var(--hero-accent-soft)] border border-[var(--hero-accent)]/20 text-center">
+            <div className="p-4 bg-[var(--hero-accent-soft)] border border-[color-mix(in_srgb,var(--hero-accent)_25%,transparent)] text-center">
               <SparklesIcon className="w-8 h-8 mx-auto text-[var(--hero-accent)] mb-2" />
               <p className="text-sm font-bold text-slate-800 dark:text-white">
                 {t('calendar.dayDrawer.emptyHero', 'Pusty dzień — czas na treść!')}
@@ -532,7 +532,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
           )}
 
           {audit.issues.length > 0 && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-700 dark:text-red-300 space-y-1">
+            <div className="p-3 bg-red-500/10 border border-red-500/20 text-sm text-red-700 dark:text-red-300 flex flex-col gap-1">
               {audit.issues.map((issue) => (
                 <p key={issue}>⚠️ {issue}</p>
               ))}
@@ -540,7 +540,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
           )}
 
           {audit.tips.length > 0 && (
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+            <div className="p-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-white/10 text-xs text-slate-600 dark:text-slate-400 flex flex-col gap-1">
               {audit.tips.map((tip) => (
                 <p key={tip}>💡 {tip}</p>
               ))}
@@ -562,7 +562,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
           )}
         </div>
 
-        <footer className="shrink-0 px-5 py-4 border-t border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/80 space-y-2">
+        <footer className="shrink-0 px-5 py-4 border-t border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/80 flex flex-col gap-2">
           <p className="text-[10px] text-center text-slate-400 hidden sm:block">
             {t('calendar.dayDrawer.keyboardHint', '← → zmiana dnia · Esc zamknij')}
           </p>
@@ -571,7 +571,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
               type="button"
               disabled={busy}
               onClick={onFillMissing}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[var(--hero-accent)] disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[var(--hero-accent)] disabled:opacity-50"
             >
               <SparklesIcon className="w-4 h-4 text-[var(--hero-accent)]" />
               {isFilling
@@ -584,7 +584,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
               type="button"
               disabled={busy}
               onClick={onGenerateAll}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-[var(--hero-accent)] hover:brightness-110 text-white disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold bg-[var(--hero-accent)] hover:brightness-110 text-white disabled:opacity-50"
             >
               <CalendarIcon className="w-4 h-4" />
               {isGenerating

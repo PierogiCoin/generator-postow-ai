@@ -1,6 +1,6 @@
 /**
- * Publiczny URL backendu — używany do OAuth redirect URI i CORS.
- * Kolejność: jawne env → Railway/Render auto-detect.
+ * Publiczny URL backendu — używany do OAuth redirect URI.
+ * Next.js jest same-origin: FRONTEND_URL / VERCEL_URL = API.
  */
 export function resolvePublicBackendUrl(): string | null {
   const candidates = [
@@ -18,6 +18,13 @@ export function resolvePublicBackendUrl(): string | null {
   return null;
 }
 
+function vercelHttpsUrl(): string | null {
+  const host = process.env.VERCEL_URL?.trim().replace(/\/$/, '');
+  if (!host) return null;
+  if (/^https?:\/\//.test(host)) return host;
+  return `https://${host}`;
+}
+
 export function resolveOAuthCallbackUrl(platform: string): string {
   const redirectUrls: Record<string, string | undefined> = {
     linkedin: process.env.LINKEDIN_REDIRECT_URI,
@@ -25,19 +32,22 @@ export function resolveOAuthCallbackUrl(platform: string): string {
     facebook: process.env.FACEBOOK_REDIRECT_URI,
     instagram: process.env.INSTAGRAM_REDIRECT_URI,
     tiktok: process.env.TIKTOK_REDIRECT_URI,
+    youtube: process.env.YOUTUBE_REDIRECT_URI,
+    threads: process.env.THREADS_REDIRECT_URI,
   };
   const explicit = redirectUrls[platform];
 
   if (explicit?.trim()) return explicit.trim();
 
-  const base = resolvePublicBackendUrl();
-  if (base) return `${base}/api/social/callback/${platform}`;
-
-  return `http://localhost:3001/api/social/callback/${platform}`;
+  const base = resolvePublicBackendUrl() || resolveFrontendUrl();
+  return `${base}/api/social/callback/${platform}`;
 }
 
 export function resolveFrontendUrl(): string {
   const url = process.env.FRONTEND_URL?.trim().replace(/\/$/, '');
   if (url) return url;
-  return 'http://localhost:5173';
+  const vercel = vercelHttpsUrl();
+  if (vercel) return vercel;
+  return 'http://localhost:3000';
 }
+

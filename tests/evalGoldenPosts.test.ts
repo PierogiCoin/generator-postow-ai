@@ -13,7 +13,7 @@ interface GoldenPost {
   mustNotContain: string[];
 }
 
-const goldenPath = join(process.cwd(), 'evals/golden-posts-pl.json');
+const goldenPath = join(process.cwd(), 'src/evals/golden-posts-pl.json');
 const posts: GoldenPost[] = JSON.parse(readFileSync(goldenPath, 'utf8'));
 
 function hasHook(text: string): boolean {

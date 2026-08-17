@@ -4,6 +4,11 @@ import { runTextGeneration, modelsWithFallback } from '@server/routes/generation
 import { mapModel } from '@server/lib/mapModel';
 import { isGeminiQuotaError, geminiErrorMessage } from '@server/lib/geminiErrors';
 import { startGenerationTrace } from '@server/lib/langfuse';
+import {
+  getCachedPromptResult,
+  setCachedPromptResult,
+  isCacheBypassRequested,
+} from '@/lib/promptCache';
 import logger from '@server/logger';
 
 export async function POST(req: NextRequest) {
@@ -19,6 +24,41 @@ export async function POST(req: NextRequest) {
     const candidates = modelsWithFallback(primaryModel);
     const inputPreview = typeof contents === 'string' ? contents : JSON.stringify(contents)?.slice(0, 1500);
 
+    const mergedConfig = {
+      ...config,
+      responseMimeType: 'application/json',
+      ...(systemInstruction && !config?.systemInstruction ? { systemInstruction } : {}),
+    };
+
+    const cacheParams = {
+      model: primaryModel,
+      contents,
+      systemInstruction: mergedConfig.systemInstruction,
+      config: mergedConfig,
+      userId: user.id,
+      scope: 'user' as const,
+    };
+
+    const bypassCache = isCacheBypassRequested(req.headers, body);
+
+    if (!bypassCache) {
+      const cached = await getCachedPromptResult(cacheParams);
+      if (cached) {
+        await deduct(req.nextUrl.pathname, req.method);
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(cached.text);
+        } catch {
+          parsed = { raw: cached.text };
+        }
+        return NextResponse.json(parsed, {
+          headers: {
+            'X-Cache': 'HIT',
+          },
+        });
+      }
+    }
+
     const trace = startGenerationTrace({
       name: 'generate-json',
       userId: user.id,
@@ -31,18 +71,15 @@ export async function POST(req: NextRequest) {
     let lastError: unknown;
     for (const modelName of candidates) {
       try {
-        const mergedConfig = {
-          ...config,
-          responseMimeType: 'application/json',
-          ...(systemInstruction && !config?.systemInstruction ? { systemInstruction } : {}),
-        };
-        
         const result = await runTextGeneration(modelName, contents, mergedConfig);
         if (modelName !== primaryModel) {
           logger.info(`[generate-json] Fallback ${primaryModel} → ${modelName} succeeded`);
         }
         trace.end({ output: result.text, model: modelName });
         
+        // Cache result for future identical prompts
+        void setCachedPromptResult(cacheParams, result);
+
         await deduct(req.nextUrl.pathname, req.method);
 
         let parsed: unknown;
@@ -52,7 +89,11 @@ export async function POST(req: NextRequest) {
           parsed = { raw: result.text };
         }
         
-        return NextResponse.json(parsed);
+        return NextResponse.json(parsed, {
+          headers: {
+            'X-Cache': 'MISS',
+          },
+        });
       } catch (error) {
         lastError = error;
         if (!isGeminiQuotaError(error) || modelName === candidates[candidates.length - 1]) {

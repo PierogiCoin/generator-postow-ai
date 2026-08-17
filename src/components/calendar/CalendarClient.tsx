@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import {
   ScheduledPost,
   CalendarSuggestion,
-  GenerationType,
   IntelligentCalendarPlanItem,
   Platform,
   NotificationType,
@@ -63,6 +62,8 @@ import {
   getWeekStartLocal,
   dateInWeekForWeekday,
 } from '@/utils/calendarDate';
+import { PageHeader, Surface } from '@/components/ui/PageHeader';
+import { DashEmpty } from '@/components/dashboard/DashboardPrimitives';
 import { v4 as uuidv4 } from 'uuid';
 
 const WEEK_DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -84,9 +85,9 @@ function isSameCalendarDay(tsOrDate: number | string, cellDate: Date): boolean {
 }
 
 function auditScoreClass(score: number): string {
-  if (score >= 80) return 'bg-emerald-500/90 text-white';
-  if (score >= 50) return 'bg-amber-500/90 text-white';
-  return 'bg-red-500/90 text-white';
+  if (score >= 80) return 'border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)] bg-[var(--hero-accent-soft)] text-[var(--hero-accent)]';
+  if (score >= 50) return 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300';
+  return 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300';
 }
 
 function auditScoreLabel(score: number, t: (key: string, fallback: string) => string): string {
@@ -719,16 +720,16 @@ export function CalendarClient() {
             openDay(date);
           }
         }}
-        className={`group/day relative border rounded-2xl p-2.5 ${
+        className={`group/day cal-day ${
           tall ? 'min-h-[160px] sm:min-h-[200px]' : 'min-h-[120px] sm:min-h-[145px]'
-        } flex flex-col cursor-pointer transition-all duration-300 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/50 ${
+        } ${
           isSelected
-            ? 'border-cyan-500 bg-cyan-500/10 dark:bg-cyan-500/10 ring-2 ring-cyan-500/30 shadow-lg shadow-cyan-500/10'
+            ? 'cal-day-selected'
             : dragOverDate && dragOverDate.getTime() === date.getTime()
-              ? 'border-cyan-500 bg-cyan-500/20 dark:bg-cyan-500/20 ring-2 ring-cyan-500/50 scale-[1.02] shadow-xl shadow-cyan-500/20'
+              ? 'cal-day-drop'
               : today
-                ? 'border-cyan-400/80 bg-gradient-to-br from-cyan-500/10 to-transparent dark:from-cyan-500/15 dark:to-transparent hover:border-cyan-500 shadow-md shadow-cyan-500/5'
-                : 'border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-slate-950/30 hover:bg-white dark:hover:bg-slate-900/60 hover:border-cyan-500/40 hover:shadow-md'
+                ? 'cal-day-today'
+                : ''
         }`}
         onDragOver={(e) => handleDragOver(e, date)}
         onDragLeave={(e) => handleDragLeave(e, date)}
@@ -737,14 +738,14 @@ export function CalendarClient() {
         <div className="flex items-center justify-between gap-1">
           <span
             className={`font-bold text-xs ${
-              today ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-800 dark:text-slate-300'
+              today ? 'text-[var(--hero-accent)]' : 'text-slate-800 dark:text-slate-300'
             }`}
           >
             {calendarView === 'week'
               ? date.toLocaleDateString(i18n.language?.startsWith('en') ? 'en-GB' : 'pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })
               : day}
             {today && (
-              <span className="ml-1 text-[8px] font-black uppercase text-cyan-500">{t('calendar.todayLabel')}</span>
+              <span className="ml-1 text-[8px] font-black uppercase" style={{ color: 'var(--hero-accent)' }}>{t('calendar.todayLabel')}</span>
             )}
           </span>
           {dayAudit.slotsTarget.post + dayAudit.slotsTarget.reel + dayAudit.slotsTarget.story > 0 && (
@@ -754,7 +755,7 @@ export function CalendarClient() {
                 e.stopPropagation();
                 openDay(date);
               }}
-              className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${auditScoreClass(dayAudit.score)}`}
+              className={`text-[9px] font-black px-1.5 py-0.5 border ${auditScoreClass(dayAudit.score)}`}
               title={`${t('calendar.audit.open', 'Audyt dnia')}: ${dayAudit.score} — ${auditScoreLabel(dayAudit.score, t)}`}
             >
               {dayAudit.score}
@@ -762,7 +763,7 @@ export function CalendarClient() {
           )}
         </div>
 
-        <div className="flex-grow space-y-1.5 mt-1.5 overflow-y-auto pr-0.5 custom-scrollbar max-h-[88px] sm:max-h-none">
+        <div className="flex-grow flex flex-col gap-1.5 mt-1.5 overflow-y-auto pr-0.5 custom-scrollbar max-h-[88px] sm:max-h-none">
           {postsForDay.slice(0, 3).map((post) => {
             const postPlatform = post.formData?.platform || Platform.Facebook;
             const config = platformConfig[postPlatform] || platformConfig[Platform.Facebook];
@@ -779,14 +780,15 @@ export function CalendarClient() {
                   setHoveredPost({ post, pos: { top: rect.top, left: rect.right + 10 } });
                 }}
                 onMouseLeave={() => setHoveredPost(null)}
-                className="group/post relative p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 border-l-[3px] border-l-emerald-500 cursor-grab active:cursor-grabbing hover:shadow-md transition-all border border-slate-200/50 dark:border-white/5"
+                className="cal-event group/post relative"
+                style={{ boxShadow: 'inset 3px 0 0 0 var(--hero-accent)' }}
                 onClick={(e) => {
                   e.stopPropagation();
                   handlers.handleEditScheduledPost(post);
                 }}
               >
                 <div className="flex items-center gap-1">
-                  <Icon className={`w-3 h-3 flex-shrink-0 ${config.iconColor}`} />
+                  <Icon className={`size-3 flex-shrink-0 ${config.iconColor}`} />
                   <p className="text-[9px] font-bold truncate text-slate-800 dark:text-white flex-1">
                     {post.formData?.topic?.replace(/<[^>]*>?/gm, '') || t('calendar.untitled')}
                   </p>
@@ -808,7 +810,7 @@ export function CalendarClient() {
                   draggable
                   onDragStart={(e) => handleDragStart(e, item.id, 'plan')}
                   onDragEnd={handleDragEnd}
-                  className="p-1.5 rounded-lg border border-dashed border-cyan-500/40 bg-cyan-500/5 cursor-grab active:cursor-grabbing"
+                  className="cal-event cal-event-plan"
                   onClick={(e) => {
                     e.stopPropagation();
                     openDay(date);
@@ -816,7 +818,7 @@ export function CalendarClient() {
                 >
                   <div className="flex items-center gap-1">
                     <span className="text-[9px] shrink-0">{slotTypeBadge(item.slotType)}</span>
-                    <Icon className="w-3 h-3 shrink-0 text-cyan-500" />
+                    <Icon className="size-3 shrink-0" style={{ color: 'var(--hero-accent)' }} />
                     <p className="text-[9px] font-bold truncate text-slate-800 dark:text-white flex-1">
                       {item.topic}
                     </p>
@@ -825,7 +827,7 @@ export function CalendarClient() {
               );
             })}
           {postsForDay.length + planItemsForDay.length > 3 && (
-            <p className="text-[8px] font-bold text-cyan-600 dark:text-cyan-400 text-center">
+            <p className="text-[8px] font-bold text-center" style={{ color: 'var(--hero-accent)' }}>
               +{postsForDay.length + planItemsForDay.length - 3}{' '}
               {t('calendar.dayDrawer.more', 'więcej')}
             </p>
@@ -836,26 +838,28 @@ export function CalendarClient() {
           <div className="flex gap-1">
             {postsForDay.length > 0 && (
               <span
-                className="w-1.5 h-1.5 rounded-full bg-emerald-500"
+                className="size-1.5"
+                style={{ backgroundColor: 'var(--hero-accent)' }}
                 title={t('calendar.scheduledCount', { count: postsForDay.length })}
               />
             )}
             {planItemsForDay.length > 0 && (
               <span
-                className="w-1.5 h-1.5 rounded-full bg-cyan-500"
+                className="size-1.5 border"
+                style={{ borderColor: 'var(--hero-accent)' }}
                 title={t('calendar.planCount', { count: planItemsForDay.length })}
               />
             )}
             {!hasContent && (
               <span
-                className="text-[8px] font-bold text-amber-500/90 dark:text-amber-400/90"
+                className="text-[8px] font-bold text-amber-600 dark:text-amber-400"
                 title="Brak zaplanowanych treści dla tego dnia"
               >
-                ⚠️ Pusty
+                Pusty
               </span>
             )}
           </div>
-          <span className="text-[8px] font-bold uppercase tracking-wide text-slate-400 group-hover/day:text-cyan-600 dark:group-hover/day:text-cyan-400 transition-colors">
+          <span className="text-[8px] font-bold uppercase tracking-wide text-slate-400 group-hover/day:text-[var(--hero-accent)] transition-colors">
             {hasContent ? t('calendar.dayDrawer.open', 'Plan dnia') : '+ Dodaj AI'}
           </span>
         </div>
@@ -869,7 +873,7 @@ export function CalendarClient() {
       days.push(
         <div
           key={`empty-${i}`}
-          className="border border-slate-200/40 dark:border-white/5 rounded-2xl bg-slate-50/20 dark:bg-slate-900/10"
+          className="cal-day-pad"
         />
       );
     }
@@ -892,122 +896,130 @@ export function CalendarClient() {
   };
 
   return (
-    <div className="border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70 p-6 md:p-8 animate-fade-in relative overflow-hidden rounded-2xl">
+    <div className="page-shell">
       <ConfirmDialog {...confirmDialogProps} />
 
-      <div className="content-auto-sm space-y-4">
-      <CalendarFillToolbar
-        presetId={presetId}
-        weekTheme={weekTheme}
-        platform={platform}
-        isFilling={isFilling}
-        weekRangeLabel={weekFillLabel}
-        onPresetChange={(id) => {
-          setPresetId(id);
-          persistPrefs({ presetId: id });
-        }}
-        onThemeChange={(theme) => {
-          setWeekTheme(theme);
-          persistPrefs({ weekTheme: theme });
-        }}
-        onPlatformChange={(p) => {
-          setPlatform(p);
-          persistPrefs({ platform: p });
-        }}
-        onFillWeek={handleFillWeek}
-        onOpenBulkQueue={openBulkQueueForWeek}
-        bulkQueueCount={weekPublishableCount}
-      />
-
-      <IntelligenceGapStrip
-        gapSlots={gapSlots}
-        recommendation={gapRecommendation}
-        isLoading={isLoadingGaps}
-        onRefresh={() => void warmGapIntelligence()}
-        onSelectSlot={(slot: GapSlotResult) => void handleApplyGapSlot(slot)}
-      />
-      </div>
-
-      <div className="flex flex-col sm:flex-row justify-between sm:items-end mb-8 gap-4 relative z-10">
-        <div>
-          <p
-            className="text-[11px] font-semibold uppercase tracking-[0.18em]"
-            style={{ color: 'var(--hero-accent)' }}
-          >
-            Calendar
-          </p>
-          <h2 className="mt-1 font-display text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight capitalize">
-            {periodLabel}
-          </h2>
-        </div>
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="flex rounded-lg border border-slate-200/80 dark:border-white/10 overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setCalendarView('month')}
-              className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide transition ${
-                calendarView === 'month'
-                  ? 'text-white'
-                  : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5'
-              }`}
-              style={calendarView === 'month' ? { backgroundColor: 'var(--hero-accent)' } : undefined}
-            >
-              {t('calendar.viewMonth')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setCalendarView('week')}
-              className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide transition ${
-                calendarView === 'week'
-                  ? 'text-white'
-                  : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5'
-              }`}
-              style={calendarView === 'week' ? { backgroundColor: 'var(--hero-accent)' } : undefined}
-            >
-              {t('calendar.viewWeek')}
-            </button>
-          </div>
-          {intelligentCalendarPlan && (
-            <button
-              type="button"
-              onClick={() => void handleClearPlan()}
-              className="text-xs font-semibold hover:underline flex items-center gap-1.5"
-              style={{ color: 'var(--hero-accent)' }}
-            >
-              <XMarkIcon className="w-3.5 h-3.5" />
-              {t('calendar.clearStrategicPlan')}
-            </button>
-          )}
-          <div className="flex items-center gap-1.5 self-end sm:self-center">
+      <PageHeader
+        eyebrow="Kalendarz"
+        title={periodLabel}
+        subtitle="Planuj sloty, przeciągaj posty i wypełniaj tydzień z AI."
+        className="[&_h1]:capitalize"
+        actions={
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setCalendarView('month')}
+                className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
+                  calendarView === 'month' ? 'text-white' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5'
+                }`}
+                style={calendarView === 'month' ? { backgroundColor: 'var(--hero-accent)' } : undefined}
+              >
+                {t('calendar.viewMonth')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCalendarView('week')}
+                className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
+                  calendarView === 'week' ? 'text-white' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5'
+                }`}
+                style={calendarView === 'week' ? { backgroundColor: 'var(--hero-accent)' } : undefined}
+              >
+                {t('calendar.viewWeek')}
+              </button>
+            </div>
+            {intelligentCalendarPlan && (
+              <button
+                type="button"
+                onClick={() => void handleClearPlan()}
+                className="text-xs font-semibold hover:underline inline-flex items-center gap-1.5"
+                style={{ color: 'var(--hero-accent)' }}
+              >
+                <XMarkIcon className="size-3.5" />
+                {t('calendar.clearStrategicPlan')}
+              </button>
+            )}
             <button
               type="button"
               onClick={goToToday}
-              className="px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wide bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/20 transition"
+              className="px-3 py-2 text-xs font-bold uppercase tracking-wide border"
+              style={{
+                color: 'var(--hero-accent)',
+                borderColor: 'color-mix(in srgb, var(--hero-accent) 35%, transparent)',
+                backgroundColor: 'var(--hero-accent-soft)',
+              }}
             >
               {t('calendar.today', 'Dziś')}
             </button>
             <button
               type="button"
               onClick={() => changePeriod(-1)}
-              className="p-2 rounded-xl bg-slate-100/50 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200/50 dark:border-white/5 text-slate-500 transition"
+              className="p-2 border border-slate-200/80 dark:border-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+              aria-label="Poprzedni okres"
             >
-              <ArrowLeftIcon className="w-4 h-4" />
+              <ArrowLeftIcon className="size-4" />
             </button>
             <button
               type="button"
               onClick={() => changePeriod(1)}
-              className="p-2 rounded-xl bg-slate-100/50 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200/50 dark:border-white/5 text-slate-500 transition"
+              className="p-2 border border-slate-200/80 dark:border-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+              aria-label="Następny okres"
             >
-              <ArrowRightIcon className="w-4 h-4" />
+              <ArrowRightIcon className="size-4" />
             </button>
           </div>
-        </div>
+        }
+      />
+
+      <div className="flex flex-col gap-4 content-auto-sm">
+        <CalendarFillToolbar
+          presetId={presetId}
+          weekTheme={weekTheme}
+          platform={platform}
+          isFilling={isFilling}
+          weekRangeLabel={weekFillLabel}
+          onPresetChange={(id) => {
+            setPresetId(id);
+            persistPrefs({ presetId: id });
+          }}
+          onThemeChange={(theme) => {
+            setWeekTheme(theme);
+            persistPrefs({ weekTheme: theme });
+          }}
+          onPlatformChange={(p) => {
+            setPlatform(p);
+            persistPrefs({ platform: p });
+          }}
+          onFillWeek={handleFillWeek}
+          onOpenBulkQueue={openBulkQueueForWeek}
+          bulkQueueCount={weekPublishableCount}
+        />
+
+        <IntelligenceGapStrip
+          gapSlots={gapSlots}
+          recommendation={gapRecommendation}
+          isLoading={isLoadingGaps}
+          onRefresh={() => void warmGapIntelligence()}
+          onSelectSlot={(slot: GapSlotResult) => void handleApplyGapSlot(slot)}
+        />
       </div>
 
-      <div className="overflow-x-auto -mx-2 px-2 pb-2 relative z-10">
+      <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2" style={{ backgroundColor: 'var(--hero-accent)' }} />
+          Zaplanowane
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2 border" style={{ borderColor: 'var(--hero-accent)' }} />
+          Slot planu
+        </span>
+        <span>Przeciągnij, aby przenieść · kliknij dzień, aby otworzyć plan</span>
+      </div>
+
+      <Surface className="p-3 sm:p-4 overflow-x-auto">
         <div className={`min-w-0 ${calendarView === 'month' ? 'min-w-[640px] sm:min-w-[720px] lg:min-w-[900px]' : ''}`}>
           {calendarView === 'month' && (
-            <div className="grid grid-cols-7 gap-2.5 text-center text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">
+            <div className="grid grid-cols-7 gap-2 text-center dash-kicker mb-3">
               {WEEK_DAY_KEYS.map((d) => (
                 <div key={d} className="py-2">
                   {t(`calendar.weekDays.${d}`)}
@@ -1019,28 +1031,24 @@ export function CalendarClient() {
             key={calendarView}
             className={
               calendarView === 'week'
-                ? 'grid grid-cols-1 sm:grid-cols-7 gap-2.5 animate-fade-in'
-                : 'grid grid-cols-7 gap-2.5 animate-fade-in'
+                ? 'grid grid-cols-1 sm:grid-cols-7 gap-2 animate-fade-in'
+                : 'grid grid-cols-7 gap-2 animate-fade-in'
             }
           >
             {calendarView === 'week' ? renderWeekDays() : renderCalendarDays()}
           </div>
         </div>
-      </div>
+      </Surface>
 
       {scheduledPosts.length === 0 && !intelligentCalendarPlan && (
-        <div className="text-center py-12 text-slate-400 dark:text-slate-500 relative z-10 border border-dashed border-slate-200 dark:border-white/5 rounded-3xl mt-6">
-          <SparklesIcon className="w-12 h-12 mx-auto mb-4 text-cyan-500/60" />
-          <h3 className="text-lg font-black text-slate-800 dark:text-gray-200 uppercase tracking-tight">
-            {t('calendar.empty.title', 'Kalendarz jest pusty')}
-          </h3>
-          <p className="mt-2 text-xs max-w-md mx-auto leading-relaxed">
-            {t(
-              'calendar.empty.hint',
-              'Użyj „Wypełnij tydzień” powyżej lub kliknij dowolny dzień, aby zaplanować treści.'
-            )}
-          </p>
-        </div>
+        <DashEmpty
+          icon={<SparklesIcon className="size-8" />}
+          title={t('calendar.empty.title', 'Kalendarz jest pusty')}
+          hint={t(
+            'calendar.empty.hint',
+            'Użyj „Wypełnij tydzień” powyżej lub kliknij dowolny dzień, aby zaplanować treści.'
+          )}
+        />
       )}
 
       {selectedDay && selectedDayAudit && (

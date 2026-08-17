@@ -63,6 +63,7 @@ export function charmPricePln(usd: number): number {
     99: 399,
     129: 529,
     197: 799,
+    239: 999, // własny LTD (5× Pro)
     249: 999,
     290: 1199, // Creator yearly (10×)
     299: 1199,
@@ -203,19 +204,17 @@ export const SUBSCRIPTION_PRICING: Record<
   'free' | 'creator' | 'pro' | 'business' | 'agency' | 'enterprise' | 'lifetime',
   TierPricing
 > = {
-  free: { priceUsd: 0, pricePln: 0, credits: 150, estimatedPosts: 15 },
-  // Wejście konkurencyjne vs Predis/Ocoya (~$19) — kalendarz + wideo; $/kredyt gorszy niż Pro
-  creator: { priceUsd: 19, pricePln: charmPricePln(19), credits: 600, estimatedPosts: 60 },
-  // Polecany: najlepszy stosunek cena/funkcje dla solo (analityka, 5 brand voices)
-  pro: { priceUsd: 49, pricePln: charmPricePln(49), credits: 1800, estimatedPosts: 180 },
-  // Zespół: API + duży pool kredytów
+  free: { priceUsd: 0, pricePln: 0, credits: 100, estimatedPosts: 10 },
+  // Wejście vs Predis/Ocoya (~$19) — $/kredyt lepszy niż pakiet mały
+  creator: { priceUsd: 19, pricePln: charmPricePln(19), credits: 800, estimatedPosts: 80 },
+  // Polecany solo: analityka, 5 brand voices, cap 4 wideo
+  pro: { priceUsd: 49, pricePln: charmPricePln(49), credits: 2200, estimatedPosts: 220 },
   business: { priceUsd: 99, pricePln: charmPricePln(99), credits: 6000, estimatedPosts: 600 },
-  // Agencja: najlepszy $/kredyt w segmencie pro+ (wolumen, ∞ kampanie)
   agency: { priceUsd: 249, pricePln: charmPricePln(249), credits: 18000, estimatedPosts: 1800 },
-  // Enterprise: najniższy $/kredyt + support
+  // Self-serve wyłączony w UI — contact sales
   enterprise: { priceUsd: 299, pricePln: charmPricePln(299), credits: 28000, estimatedPosts: 2800 },
-  // Lifetime Deal (one-time) — limity ≈ Pro; cena marketingowa w PLN
-  lifetime: { priceUsd: 119, pricePln: 499, credits: 1800, estimatedPosts: 180 },
+  // Własny LTD (Stripe one-time) — 5× Pro, nie 2,5×
+  lifetime: { priceUsd: 239, pricePln: 999, credits: 1200, estimatedPosts: 120 },
 };
 
 /**

@@ -14,7 +14,7 @@ export {
   DEFAULT_AUTO_PUBLISH_MIN,
   applyCalibrationToScore,
   type CalibrationResult,
-} from './qualityCalibrationCore.js';
+} from './qualityCalibrationCore';
 
 function engagementProxy(metrics: Record<string, unknown> | null | undefined): number {
   if (!metrics) return 0;

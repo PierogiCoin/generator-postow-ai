@@ -44,7 +44,7 @@ export const CalendarFillToolbar: React.FC<CalendarFillToolbarProps> = ({
   );
 
   return (
-    <div className="mb-6 p-4 md:p-5 rounded-lg border border-[var(--hero-accent)]/20 bg-[var(--hero-accent-soft)] relative z-10">
+    <div className="p-4 md:p-5 border border-[color-mix(in_srgb,var(--hero-accent)_28%,transparent)] bg-[var(--hero-accent-soft)]">
       <button
         type="button"
         onClick={() => setIsExpanded((v) => !v)}
@@ -52,7 +52,7 @@ export const CalendarFillToolbar: React.FC<CalendarFillToolbarProps> = ({
         aria-expanded={isExpanded}
       >
         <div>
-          <h3 className="text-sm font-extrabold uppercase tracking-tight text-slate-800 dark:text-white">
+          <h3 className="font-display text-sm font-extrabold tracking-tight text-slate-800 dark:text-white">
             {t('calendar.fill.title', 'Wypełnij kalendarz')}
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -67,7 +67,7 @@ export const CalendarFillToolbar: React.FC<CalendarFillToolbarProps> = ({
       </button>
 
       <div className={`grid-auto-fit-sm mt-4 ${isExpanded ? '' : 'hidden sm:grid'}`}>
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
           <label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
             {t('calendar.cadence.label', 'Szablon cadence')}
           </label>
@@ -75,7 +75,7 @@ export const CalendarFillToolbar: React.FC<CalendarFillToolbarProps> = ({
             <select
               value={presetId}
               onChange={(e) => onPresetChange(e.target.value as CadencePresetId)}
-              className="w-full appearance-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-3 pr-9 text-sm font-semibold"
+              className="w-full appearance-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-3 pr-9 text-sm font-semibold"
             >
               {(Object.keys(CADENCE_PRESETS) as CadencePresetId[]).map((id) => (
                 <option key={id} value={id}>
@@ -90,7 +90,7 @@ export const CalendarFillToolbar: React.FC<CalendarFillToolbarProps> = ({
           </p>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
           <label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
             {t('calendar.fill.weekTheme', 'Temat tygodnia')}
           </label>
@@ -99,11 +99,11 @@ export const CalendarFillToolbar: React.FC<CalendarFillToolbarProps> = ({
             value={weekTheme}
             onChange={(e) => onThemeChange(e.target.value)}
             placeholder={t('calendar.fill.weekThemePlaceholder', 'np. Letnia kolekcja 2025')}
-            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-3 text-sm"
+            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-3 text-sm"
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
           <label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
             {t('form.platform.label', 'Platforma')}
           </label>
@@ -111,7 +111,7 @@ export const CalendarFillToolbar: React.FC<CalendarFillToolbarProps> = ({
             <select
               value={platform}
               onChange={(e) => onPlatformChange(e.target.value as Platform)}
-              className="w-full appearance-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-3 pr-9 text-sm font-semibold"
+              className="w-full appearance-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-3 pr-9 text-sm font-semibold"
             >
               {PLATFORMS.map((p) => (
                 <option key={p} value={p}>

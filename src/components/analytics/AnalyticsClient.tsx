@@ -7,6 +7,7 @@ import type { CampaignHistoryItem, AIInsight, OptimalTime, PostPerformanceData }
 import type { SocialPost } from '@/types/socialPublishing';
 import { UserPlan, NotificationType, Platform } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
+import { planMeetsWithDeal } from '@/config/navConfig';
 import { useDataStore } from '@/stores/dataStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -297,7 +298,12 @@ export const AnalyticsView: React.FC = () => {
     const { t } = useTranslation();
     const router = useRouter();
 
-    const isAnalyticsEnabled = [UserPlan.Pro, UserPlan.Agency, UserPlan.Business, UserPlan.Enterprise, UserPlan.Lifetime].includes(userPlan);
+    const isAnalyticsEnabled = planMeetsWithDeal(
+      userPlan,
+      UserPlan.Pro,
+      user?.dealTier,
+      user?.dealSource
+    );
     const hasAnalysisSession = insights.length > 0 || analysisUnavailable;
 
     const kpiSummary = useMemo(

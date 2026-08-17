@@ -1,3 +1,5 @@
+@import './dashboard-sidebar.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -175,7 +177,7 @@
   }
 
   .dashboard-rail-panel {
-    padding: 1.5rem;
+    padding: 1.25rem;
   }
 
   .dashboard-rail-panel .rail-meta {
@@ -184,12 +186,68 @@
 
   @container dashboard-cq (min-width: 280px) {
     .dashboard-rail-panel {
-      padding: 1.5rem 2rem;
+      padding: 1.25rem 1.5rem;
     }
 
     .dashboard-rail-panel .rail-meta {
       display: block;
     }
+  }
+
+  .dash-kicker {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em];
+    color: var(--hero-accent);
+  }
+
+  .dash-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .dash-kpi-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .dash-feed-row {
+    @apply flex items-center gap-3 p-3 min-w-0 border border-slate-200/70 dark:border-white/10 bg-white/40 dark:bg-white/[0.03] transition-colors;
+  }
+
+  .dash-feed-row:hover {
+    border-color: color-mix(in srgb, var(--hero-accent) 40%, transparent);
+  }
+
+  .cal-day {
+    @apply relative border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70 p-2.5 flex flex-col cursor-pointer transition-colors outline-none;
+  }
+
+  .cal-day:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--hero-accent) 45%, transparent);
+  }
+
+  .cal-day-today {
+    border-color: color-mix(in srgb, var(--hero-accent) 55%, transparent);
+  }
+
+  .cal-day-selected,
+  .cal-day-drop {
+    border-color: var(--hero-accent);
+    background-color: var(--hero-accent-soft);
+    box-shadow: inset 3px 0 0 0 var(--hero-accent);
+  }
+
+  .cal-day-pad {
+    @apply border border-slate-200/40 dark:border-white/5 bg-slate-50/40 dark:bg-white/[0.02];
+  }
+
+  .cal-event {
+    @apply p-1.5 border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] cursor-grab active:cursor-grabbing;
+  }
+
+  .cal-event-plan {
+    @apply border-dashed bg-[var(--hero-accent-soft)];
+    border-color: color-mix(in srgb, var(--hero-accent) 40%, transparent);
   }
 
   .stat-card-trend {
@@ -535,6 +593,103 @@
     max-height: 90vh;
     margin: auto;
   }
+}
+
+/* Landing-only palette: warm amber accents stay isolated from the dashboard. */
+.landing-page {
+  --hero-accent: #f5b942;
+  --hero-accent-soft: rgba(245, 185, 66, 0.16);
+  --landing-bg: #111110;
+  --landing-surface: #1a1a19;
+  --landing-surface-raised: #242422;
+  --landing-ink: #f2efe9;
+  --landing-muted: #a3a19c;
+  --landing-accent: #f5b942;
+  --landing-border: #33322e;
+}
+
+.landing-page .home-hero-wash {
+  background:
+    radial-gradient(ellipse 78% 52% at 82% 10%, rgba(245, 185, 66, 0.24), transparent 58%),
+    radial-gradient(ellipse 48% 42% at 6% 78%, rgba(245, 185, 66, 0.1), transparent 52%),
+    radial-gradient(ellipse 55% 35% at 48% 100%, rgba(245, 185, 66, 0.07), transparent 62%),
+    linear-gradient(172deg, #0f0f0e 0%, #171612 44%, #1b1912 100%);
+}
+
+.landing-page [class*="text-emerald-"],
+.landing-page [class*="text-amber-"] {
+  color: var(--landing-accent) !important;
+}
+
+.landing-page .bg-amber-500,
+.landing-page .bg-emerald-500 {
+  background-color: var(--landing-accent) !important;
+}
+
+.landing-page [class*="border-emerald-"],
+.landing-page [class*="border-amber-"] {
+  border-color: color-mix(in srgb, var(--landing-accent) 42%, transparent) !important;
+}
+
+.landing-page [class*="shadow-emerald-"],
+.landing-page [class*="shadow-amber-"] {
+  --tw-shadow-color: color-mix(in srgb, var(--landing-accent) 24%, transparent) !important;
+}
+
+.landing-page [class*="from-emerald-"],
+.landing-page [class*="from-amber-"],
+.landing-page [class*="via-emerald-"],
+.landing-page [class*="via-amber-"],
+.landing-page [class*="to-emerald-"],
+.landing-page [class*="to-amber-"] {
+  --tw-gradient-from: var(--landing-accent) !important;
+  --tw-gradient-to: rgb(245 185 66 / 0) !important;
+}
+
+.landing-page .hero-gradient-text {
+  background-image: linear-gradient(135deg, #fffdf5 0%, #f5b942 52%, #ffe7a3 100%);
+}
+
+.landing-page .hero-glow-card {
+  box-shadow: 0 20px 80px -20px rgba(245, 185, 66, 0.2);
+}
+
+.landing-page .ready-post-card {
+  border-color: var(--landing-border);
+  background: var(--landing-surface-raised);
+  box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.55);
+  transform: translateY(0);
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.landing-page .ready-post-card:hover,
+.landing-page .ready-post-card:focus-within {
+  border-color: color-mix(in srgb, var(--landing-accent) 62%, var(--landing-border));
+  box-shadow: 0 32px 78px -24px color-mix(in srgb, var(--landing-accent) 28%, rgba(0, 0, 0, 0.65));
+  transform: translateY(-5px);
+}
+
+.landing-page .ready-post-card:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--landing-accent) 72%, transparent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .ready-post-card {
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .landing-page .ready-post-card:hover,
+  .landing-page .ready-post-card:focus-within {
+    transform: none;
+  }
+}
+
+.landing-page .neon-glow-pink,
+.landing-page .neon-glow-cyan,
+.landing-page .neon-glow-lime {
+  box-shadow: 0 0 25px rgba(245, 185, 66, 0.16), inset 0 0 12px rgba(245, 185, 66, 0.08);
+  border-color: color-mix(in srgb, var(--landing-accent) 42%, transparent) !important;
 }
 
 .schedule-modal-dialog::backdrop {

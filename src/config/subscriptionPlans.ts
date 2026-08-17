@@ -1,4 +1,6 @@
 import { UserPlan } from '../types';
+import { honestUsageLimits } from './creditCosts';
+import { lifetimeMonthlyCredits, lifetimeVideoCap, type DealSource, type DealTier } from './dealTiers';
 import {
   CREDIT_PACK_PRICING,
   SUBSCRIPTION_PRICING,
@@ -62,6 +64,8 @@ export interface SubscriptionPlanConfig {
     brandVoices: number;
     apiAccess: boolean;
   };
+  /** Enterprise i podobne — tylko kontakt, bez Stripe Checkout */
+  contactSalesOnly?: boolean;
 }
 
 function withYearlyPricing(monthly: { priceUsd: number; pricePln: number; credits: number; estimatedPosts: number }) {
@@ -97,17 +101,17 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanConfig[] = [
     namePl: 'Darmowy',
     ...withYearlyPricing(SUBSCRIPTION_PRICING.free),
     savingsPercent: 0,
-    descriptionPl: 'Poznaj AI bez karty — więcej kredytów i podstawowe planowanie.',
+    descriptionPl: 'Poznaj AI bez karty — posty i 2 obrazy, bez wideo.',
     stripePriceEnv: null,
     stripePriceEnvYearly: null,
     features: [
       { id: 'credits', labelPl: 'Kredyty / mies.', limit: formatUsageLimit(SUBSCRIPTION_PRICING.free.credits) },
-      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(15) },
-      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(5) },
+      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(10) },
+      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(2) },
       { id: 'schedule', labelPl: 'Planowanie (podstawowe)' },
       { id: 'campaign', labelPl: 'Kampanie AI', limit: formatUsageLimit(1) },
     ],
-    usageLimits: { text: 15, image: 5, video: 0, campaign: 1 },
+    usageLimits: honestUsageLimits(SUBSCRIPTION_PRICING.free.credits, 0, 1),
     flags: {
       scheduling: true,
       analytics: false,
@@ -126,18 +130,18 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanConfig[] = [
       SUBSCRIPTION_PRICING.creator.priceUsd,
       SUBSCRIPTION_PRICING.creator.credits
     ),
-    descriptionPl: 'Freelancerzy i twórcy — kalendarz, wideo i głos marki (od 79 zł).',
+    descriptionPl: 'Freelancerzy i twórcy — kalendarz, 2 wideo i głos marki (79 zł).',
     stripePriceEnv: 'STRIPE_CREATOR_PRICE_ID',
     stripePriceEnvYearly: 'STRIPE_CREATOR_YEARLY_PRICE_ID',
     features: [
       { id: 'credits', labelPl: 'Kredyty / mies.', limit: formatUsageLimit(SUBSCRIPTION_PRICING.creator.credits) },
-      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(100) },
-      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(20) },
+      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(80) },
+      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(16) },
       { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(2) },
       { id: 'schedule', labelPl: 'Planowanie i kalendarz' },
       { id: 'brand', labelPl: 'Profile głosu marki', limit: '1' },
     ],
-    usageLimits: { text: 100, image: 20, video: 2, campaign: 5 },
+    usageLimits: honestUsageLimits(SUBSCRIPTION_PRICING.creator.credits, 2, 5),
     flags: {
       scheduling: true,
       analytics: false,
@@ -162,13 +166,13 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanConfig[] = [
     stripePriceEnvYearly: 'STRIPE_PRO_YEARLY_PRICE_ID',
     features: [
       { id: 'credits', labelPl: 'Kredyty / mies.', limit: formatUsageLimit(SUBSCRIPTION_PRICING.pro.credits) },
-      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(500) },
-      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(100) },
-      { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(10) },
+      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(220) },
+      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(44) },
+      { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(4) },
       { id: 'analytics', labelPl: 'Analityka i strategista AI' },
       { id: 'brand', labelPl: 'Profile głosu marki', limit: '5' },
     ],
-    usageLimits: { text: 500, image: 100, video: 10, campaign: 20 },
+    usageLimits: honestUsageLimits(SUBSCRIPTION_PRICING.pro.credits, 4, 20),
     flags: {
       scheduling: true,
       analytics: true,
@@ -192,13 +196,13 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanConfig[] = [
     stripePriceEnvYearly: 'STRIPE_BUSINESS_YEARLY_PRICE_ID',
     features: [
       { id: 'credits', labelPl: 'Kredyty / mies.', limit: formatUsageLimit(SUBSCRIPTION_PRICING.business.credits) },
-      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(800) },
-      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(200) },
-      { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(50) },
+      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(600) },
+      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(120) },
+      { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(10) },
       { id: 'teams', labelPl: 'Zespoły i zaproszenia' },
       { id: 'brand', labelPl: 'Profile głosu marki', limit: '20' },
     ],
-    usageLimits: { text: 800, image: 200, video: 50, campaign: 50 },
+    usageLimits: honestUsageLimits(SUBSCRIPTION_PRICING.business.credits, 10, 50),
     flags: {
       scheduling: true,
       analytics: true,
@@ -217,18 +221,18 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanConfig[] = [
       SUBSCRIPTION_PRICING.agency.priceUsd,
       SUBSCRIPTION_PRICING.agency.credits
     ),
-    descriptionPl: 'Agencje — 18 000 kredytów, więcej wideo niż Business, ∞ kampanii.',
+    descriptionPl: 'Agencje — 18 000 kredytów, 20 wideo / mies., ∞ kampanii.',
     stripePriceEnv: 'STRIPE_AGENCY_PRICE_ID',
     stripePriceEnvYearly: 'STRIPE_AGENCY_YEARLY_PRICE_ID',
     features: [
       { id: 'credits', labelPl: 'Kredyty / mies.', limit: formatUsageLimit(SUBSCRIPTION_PRICING.agency.credits) },
-      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(2000) },
-      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(400) },
-      { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(80) },
+      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(1800) },
+      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(360) },
+      { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(20) },
       { id: 'campaign', labelPl: 'Kampanie AI', limit: '∞' },
       { id: 'brand', labelPl: 'Profile głosu marki', limit: '∞' },
     ],
-    usageLimits: { text: 2000, image: 400, video: 80, campaign: Infinity },
+    usageLimits: honestUsageLimits(SUBSCRIPTION_PRICING.agency.credits, 20, Infinity),
     flags: {
       scheduling: true,
       analytics: true,
@@ -247,17 +251,17 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanConfig[] = [
       SUBSCRIPTION_PRICING.enterprise.priceUsd,
       SUBSCRIPTION_PRICING.enterprise.credits
     ),
-    descriptionPl: '28 000 kredytów, ∞ limity generacji i priorytetowy support.',
+    descriptionPl: 'Umowa indywidualna — limity, SLA i priorytetowy support. Od 1 999 zł.',
     stripePriceEnv: 'STRIPE_ENTERPRISE_PRICE_ID',
     stripePriceEnvYearly: 'STRIPE_ENTERPRISE_YEARLY_PRICE_ID',
+    contactSalesOnly: true,
     features: [
-      { id: 'credits', labelPl: 'Kredyty / mies.', limit: formatUsageLimit(SUBSCRIPTION_PRICING.enterprise.credits) },
-      { id: 'text', labelPl: 'Posty tekstowe', limit: '∞' },
-      { id: 'unlimited', labelPl: 'Limity generacji', limit: '∞' },
+      { id: 'credits', labelPl: 'Kredyty / mies.', limit: 'umowa' },
       { id: 'teams', labelPl: 'Zespoły i zaproszenia' },
       { id: 'support', labelPl: 'Priorytetowy support' },
+      { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(20) },
     ],
-    usageLimits: { text: Infinity, image: Infinity, video: Infinity, campaign: Infinity },
+    usageLimits: honestUsageLimits(SUBSCRIPTION_PRICING.enterprise.credits, 20, Infinity),
     flags: {
       scheduling: true,
       analytics: true,
@@ -273,18 +277,18 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanConfig[] = [
     namePl: 'Lifetime',
     ...withYearlyPricing(SUBSCRIPTION_PRICING.lifetime),
     savingsPercent: 0,
-    descriptionPl: 'Jednorazowa opłata — dostęp Lifetime ≈ Pro (odnawialne kredyty miesięcznie).',
+    descriptionPl: 'Jednorazowo 999 zł — 1 200 kredytów / mies., max 2 wideo, funkcje jak Pro.',
     stripePriceEnv: 'STRIPE_LIFETIME_PRICE_ID',
     stripePriceEnvYearly: null,
     features: [
       { id: 'credits', labelPl: 'Kredyty / mies.', limit: formatUsageLimit(SUBSCRIPTION_PRICING.lifetime.credits) },
-      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(500) },
-      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(100) },
-      { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(10) },
+      { id: 'text', labelPl: 'Posty tekstowe', limit: formatUsageLimit(120) },
+      { id: 'image', labelPl: 'Obrazy AI', limit: formatUsageLimit(24) },
+      { id: 'video', labelPl: 'Wideo AI', limit: formatUsageLimit(2) },
       { id: 'analytics', labelPl: 'Analityka i strategista AI' },
       { id: 'brand', labelPl: 'Profile głosu marki', limit: '5' },
     ],
-    usageLimits: { text: 500, image: 100, video: 10, campaign: 20 },
+    usageLimits: honestUsageLimits(SUBSCRIPTION_PRICING.lifetime.credits, 2, 20),
     flags: {
       scheduling: true,
       analytics: true,
@@ -296,7 +300,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanConfig[] = [
 ];
 
 export const PAID_SUBSCRIPTION_PLANS = SUBSCRIPTION_PLANS.filter(
-  (p) => p.priceUsd > 0 && p.id !== UserPlan.Lifetime
+  (p) => p.priceUsd > 0 && p.id !== UserPlan.Lifetime && !p.contactSalesOnly
 );
 
 export function getPlanByUserPlan(plan: UserPlan): SubscriptionPlanConfig {
@@ -305,6 +309,25 @@ export function getPlanByUserPlan(plan: UserPlan): SubscriptionPlanConfig {
 
 export function getPlanByStripeKey(key: string): SubscriptionPlanConfig | undefined {
   return SUBSCRIPTION_PLANS.find((p) => p.stripeKey === key);
+}
+
+export function creditPoolForUser(
+  plan: UserPlan,
+  dealSource?: DealSource | null,
+  dealTier?: DealTier | null
+): number {
+  if (plan === UserPlan.Lifetime) return lifetimeMonthlyCredits(dealSource, dealTier);
+  return getPlanByUserPlan(plan).credits;
+}
+
+export function videoCapForUser(
+  plan: UserPlan,
+  dealSource?: DealSource | null,
+  dealTier?: DealTier | null
+): number {
+  if (plan === UserPlan.Lifetime) return lifetimeVideoCap(dealSource, dealTier);
+  const cap = getPlanByUserPlan(plan).usageLimits.video;
+  return Number.isFinite(cap) ? cap : 20;
 }
 
 export {

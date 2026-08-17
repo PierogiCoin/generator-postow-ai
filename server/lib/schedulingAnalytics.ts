@@ -40,19 +40,22 @@ export function computeSlotScore(metrics: Record<string, unknown> | null | undef
   return engagement + Math.min(impressions, 5000) * 0.00002;
 }
 
-export async function fetchTopSlots(userId: string, timezone: string, limit = 5): Promise<Slot[]> {
+export async function fetchPublishingHeatmap(
+  userId: string,
+  timezone: string,
+  sampleLimit = 400
+): Promise<{ heatmap: HeatmapCell[]; topSlots: HeatmapCell[]; samples: number; timezone: string }> {
   const { data: posts } = await supabase
     .from('social_posts')
     .select('published_at, metrics')
     .eq('user_id', userId)
     .not('published_at', 'is', null)
     .order('published_at', { ascending: false })
-    .limit(500);
+    .limit(sampleLimit);
 
-  if (!posts || posts.length === 0) return [];
-
-  const buckets: Record<string, Slot> = {};
-  for (const p of posts) {
+  const rows = posts || [];
+  const buckets: Record<string, HeatmapCell> = {};
+  for (const p of rows) {
     if (!p.published_at) continue;
     const { weekday, hour } = getWeekdayHourInTz(p.published_at, timezone);
     const key = `${weekday}-${hour}`;
@@ -63,10 +66,15 @@ export async function fetchTopSlots(userId: string, timezone: string, limit = 5)
     b.avgScore = (b.avgScore * (b.samples - 1) + score) / b.samples;
   }
 
-  return Object.values(buckets)
-    .filter((b) => b.samples >= 2)
-    .sort((a, b) => b.avgScore - a.avgScore)
-    .slice(0, limit);
+  const heatmap = Object.values(buckets).sort((a, b) => b.avgScore - a.avgScore);
+  const topSlots = heatmap.filter((b) => b.samples >= 2).slice(0, 8);
+
+  return { heatmap, topSlots, samples: rows.length, timezone };
+}
+
+export async function fetchTopSlots(userId: string, timezone: string, limit = 5): Promise<Slot[]> {
+  const { topSlots } = await fetchPublishingHeatmap(userId, timezone, 500);
+  return topSlots.slice(0, limit);
 }
 
 export function nextOccurrenceForSlot(slot: Slot, timezone: string, after: Date): string | null {

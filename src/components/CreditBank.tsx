@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { getPlanByUserPlan } from '@/config/subscriptionPlans';
+import { creditPoolForUser } from '@/config/subscriptionPlans';
 import { UserPlan } from '../types';
 import { PiggyBank, TrendingUp, Info } from 'lucide-react';
 
@@ -25,9 +25,13 @@ export const CreditBank: React.FC = () => {
   const [totalRolled, setTotalRolled] = useState(0);
   const [showInfo, setShowInfo] = useState(false);
 
-  const planConfig = getPlanByUserPlan((user?.plan as UserPlan) || UserPlan.Free);
-  const currentCredits = user?.credits ?? planConfig.credits;
-  const rolloverCap = Math.floor(planConfig.credits * 0.5);
+  const pool = creditPoolForUser(
+    (user?.plan as UserPlan) || UserPlan.Free,
+    user?.dealSource,
+    user?.dealTier
+  );
+  const currentCredits = user?.credits ?? pool;
+  const rolloverCap = Math.floor(pool * 0.5);
   const potentialRollover = Math.min(currentCredits, rolloverCap);
 
   useEffect(() => {

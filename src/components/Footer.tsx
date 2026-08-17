@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { Link } from "@/lib/router-compat";
 import { useTranslation } from 'react-i18next';
 import { BrandMarkIcon } from './icons/BrandMarkIcon';
@@ -11,7 +14,18 @@ const linkClass =
 export const Footer: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const pathname = usePathname();
   const { setIsPricingModalOpen } = useUIStore();
+  const isHome = pathname === '/';
+
+  const openHomePricing = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('cennik')?.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
 
   return (
     <footer
@@ -33,9 +47,15 @@ export const Footer: React.FC = () => {
           className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
           aria-label={t('footer.ariaLabel')}
         >
-          <button type="button" onClick={() => setIsPricingModalOpen(true)} className={linkClass}>
-            {t('footer.pricing')}
-          </button>
+          {isHome ? (
+            <a href="#cennik" onClick={openHomePricing} className={linkClass}>
+              {t('footer.pricing')}
+            </a>
+          ) : (
+            <button type="button" onClick={() => setIsPricingModalOpen(true)} className={linkClass}>
+              {t('footer.pricing')}
+            </button>
+          )}
           <Link to="/terms" className={linkClass}>
             {t('footer.terms')}
           </Link>

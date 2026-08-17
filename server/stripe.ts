@@ -3,6 +3,7 @@ import { supabase } from './supabase';
 import logger from './logger';
 import { buildCreditPacksConfig, buildSubscriptionsConfig } from './lib/pricingConfig';
 import { resolveUserIdFromInvoice } from './lib/stripeUserResolve';
+import { creditRpcThrowMessage, isInsufficientCreditsError } from './lib/creditRpc';
 
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
 
@@ -210,13 +211,7 @@ export async function createTrialCheckoutSession(
     locale: 'pl',
   });
 
-  // Zapisz że trial został użyty
-  await supabase.from('trial_history').insert({
-    user_id: userId,
-    trial_days: trialDays,
-    stripe_session_id: session.id,
-  });
-
+  // trial_history zapisujemy dopiero po udanym checkout.session.completed
   return session;
 }
 
@@ -247,7 +242,7 @@ export async function deductCredits(
   action: string,
   metadata?: Record<string, unknown>
 ) {
-  if (creditsDisabled()) {
+  if (creditsDisabled() || userId === 'guest_user_demo') {
     try {
       await supabase.from('usage_tracking').insert({
         user_id: userId,
@@ -258,41 +253,19 @@ export async function deductCredits(
     } catch {
       // ignore
     }
-    return { success: true, remainingCredits: 999999 };
+    return { success: true, remainingCredits: 500 };
   }
 
-  // Atomowy debit w Postgres (credits = credits - amount WHERE credits >= amount)
   const { data: rpcBalance, error: rpcError } = await supabase.rpc('debit_credits', {
     p_user_id: userId,
     p_amount: amount,
   });
 
-  let remainingCredits: number;
-  if (!rpcError && typeof rpcBalance === 'number') {
-    remainingCredits = rpcBalance;
-  } else {
-    // Fallback gdy RPC jeszcze nie wdrożone — lepszy niż nic, ale nadal lekko racy
-    if (rpcError) {
-      logger.warn('[credits] debit_credits RPC unavailable, using fallback', rpcError);
-    }
-    const check = await checkCredits(userId, amount);
-    if (!check.hasEnough) {
-      throw new Error('Insufficient credits');
-    }
-    const newBalance = check.currentCredits - amount;
-    const { data: updated, error } = await supabase
-      .from('profiles')
-      .update({ credits: newBalance })
-      .eq('id', userId)
-      .gte('credits', amount)
-      .select('credits')
-      .maybeSingle();
-    if (error) throw error;
-    if (!updated) {
-      throw new Error('Insufficient credits');
-    }
-    remainingCredits = updated.credits as number;
+  if (rpcError || typeof rpcBalance !== 'number') {
+    throw new Error(creditRpcThrowMessage(rpcError ?? new Error('debit_credits failed')));
   }
+
+  const remainingCredits = rpcBalance;
 
   try {
     await supabase.from('usage_tracking').insert({
@@ -321,60 +294,16 @@ export async function deductCredits(
 }
 
 export async function addCredits(userId: string, amount: number, reason: string) {
-  // Atomowy credit via RPC (analogicznie jak debit_credits)
   const { data: rpcBalance, error: rpcError } = await supabase.rpc('credit_credits', {
     p_user_id: userId,
     p_amount: amount,
   });
 
-  let newBalance: number;
-
-  if (!rpcError && typeof rpcBalance === 'number') {
-    newBalance = rpcBalance;
-  } else {
-    // Fallback gdy RPC jeszcze nie wdrożone — CAS z retry
-    if (rpcError) {
-      logger.warn('[credits] credit_credits RPC unavailable, using fallback', rpcError);
-    }
-
-    const { data: profile, error: fetchError } = await supabase
-      .from('profiles')
-      .select('credits')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (fetchError || !profile) throw new Error('User not found');
-
-    const previousBalance = profile.credits ?? 0;
-    newBalance = previousBalance + amount;
-
-    const { data: updated, error } = await supabase
-      .from('profiles')
-      .update({ credits: newBalance })
-      .eq('id', userId)
-      .eq('credits', previousBalance) // CAS — optimistic locking
-      .select('credits')
-      .maybeSingle();
-
-    if (error) throw error;
-    if (!updated) {
-      // Conflict — retry once
-      const { data: retryProfile } = await supabase
-        .from('profiles')
-        .select('credits')
-        .eq('id', userId)
-        .maybeSingle();
-      if (!retryProfile) throw new Error('User not found');
-      newBalance = (retryProfile.credits ?? 0) + amount;
-      const { error: retryError } = await supabase
-        .from('profiles')
-        .update({ credits: newBalance })
-        .eq('id', userId);
-      if (retryError) throw retryError;
-    } else {
-      newBalance = updated.credits as number;
-    }
+  if (rpcError || typeof rpcBalance !== 'number') {
+    throw new Error(creditRpcThrowMessage(rpcError ?? new Error('credit_credits failed')));
   }
+
+  const newBalance = rpcBalance;
 
   try {
     await supabase.from('credit_transactions').insert({
@@ -392,12 +321,12 @@ export async function addCredits(userId: string, amount: number, reason: string)
 }
 
 export async function checkCredits(userId: string, requiredAmount: number) {
-  if (creditsDisabled()) {
+  if (creditsDisabled() || userId === 'guest_user_demo') {
     return {
       hasEnough: true,
-      currentCredits: 999999,
+      currentCredits: 500,
       requiredCredits: requiredAmount,
-      plan: 'enterprise',
+      plan: 'creator',
     };
   }
 
@@ -430,63 +359,77 @@ export async function checkCredits(userId: string, requiredAmount: number) {
 // ============================================
 
 export async function handleStripeWebhook(event: Stripe.Event) {
-  // Idempotentność webhooków — upewnij się, że ten sam event.id nie zostanie wykonany dwukrotnie
-  try {
-    const { data: existing } = await supabase
-      .from('stripe_events')
-      .select('id')
-      .eq('event_id', event.id)
-      .maybeSingle();
+  const { error: claimError } = await supabase.from('stripe_events').insert({
+    event_id: event.id,
+    type: event.type,
+    processed_at: new Date().toISOString(),
+  });
 
-    if (existing) {
-      logger.info('[Stripe] Event already processed (idempotent skip)', { eventId: event.id, type: event.type });
+  if (claimError) {
+    if (claimError.code === '23505') {
+      logger.info('[Stripe] Event already processed (idempotent skip)', {
+        eventId: event.id,
+        type: event.type,
+      });
       return;
     }
-  } catch {
-    // Tabela stripe_events opcjonalna w prostych instalacjach — kontynuuj bezpiecznie
+    logger.error('[Stripe] Failed to claim event', claimError);
+    throw claimError;
   }
 
-  switch (event.type) {
-    case 'checkout.session.completed':
-      await handleCheckoutComplete(event.data.object as Stripe.Checkout.Session);
-      break;
-
-    case 'customer.subscription.created':
-    case 'customer.subscription.updated':
-      await handleSubscriptionUpdate(event.data.object as Stripe.Subscription);
-      break;
-
-    case 'customer.subscription.deleted':
-      await handleSubscriptionCancelled(event.data.object as Stripe.Subscription);
-      break;
-
-    case 'invoice.payment_succeeded':
-      await handlePaymentSucceeded(event.data.object as Stripe.Invoice);
-      break;
-
-    case 'invoice.payment_failed':
-      await handlePaymentFailed(event.data.object as Stripe.Invoice);
-      break;
-
-    default:
-      logger.warn(`Unhandled Stripe event type: ${event.type}`);
-  }
-
-  // Zapisz przetworzony event dla zachowania idempotentności
   try {
-    await supabase.from('stripe_events').insert({
-      event_id: event.id,
-      type: event.type,
-      processed_at: new Date().toISOString(),
-    });
-  } catch {
-    // Tabela opcjonalna
+    switch (event.type) {
+      case 'checkout.session.completed':
+        await handleCheckoutComplete(event.data.object as Stripe.Checkout.Session);
+        break;
+
+      case 'customer.subscription.created':
+        await handleSubscriptionUpdate(event.data.object as Stripe.Subscription, {
+          grantInitialCredits: true,
+        });
+        break;
+
+      case 'customer.subscription.updated':
+        await handleSubscriptionUpdate(event.data.object as Stripe.Subscription, {
+          grantInitialCredits: false,
+        });
+        break;
+
+      case 'customer.subscription.deleted':
+        await handleSubscriptionCancelled(event.data.object as Stripe.Subscription);
+        break;
+
+      case 'invoice.payment_succeeded':
+        await handlePaymentSucceeded(event.data.object as Stripe.Invoice);
+        break;
+
+      case 'invoice.payment_failed':
+        await handlePaymentFailed(event.data.object as Stripe.Invoice);
+        break;
+
+      default:
+        logger.warn(`Unhandled Stripe event type: ${event.type}`);
+    }
+  } catch (err) {
+    await supabase.from('stripe_events').delete().eq('event_id', event.id);
+    throw err;
   }
 }
 
 async function handleCheckoutComplete(session: Stripe.Checkout.Session) {
   const userId = session.metadata?.userId;
   if (!userId) return;
+
+  if (session.metadata?.trial === 'true') {
+    await supabase.from('trial_history').upsert(
+      {
+        user_id: userId,
+        trial_days: 7,
+        stripe_session_id: session.id,
+      },
+      { onConflict: 'user_id' }
+    );
+  }
 
   // Get session details
   const sessionWithLineItems = await stripe.checkout.sessions.retrieve(
@@ -536,7 +479,10 @@ async function handleCheckoutComplete(session: Stripe.Checkout.Session) {
   }
 }
 
-async function handleSubscriptionUpdate(subscription: Stripe.Subscription) {
+async function handleSubscriptionUpdate(
+  subscription: Stripe.Subscription,
+  options: { grantInitialCredits: boolean }
+) {
   let userId = subscription.metadata?.userId;
 
   if (!userId && subscription.customer) {
@@ -566,17 +512,23 @@ async function handleSubscriptionUpdate(subscription: Stripe.Subscription) {
   }
 
   const planConfig = PRICING.subscriptions[plan as keyof typeof PRICING.subscriptions];
+  const periodEnd = (subscription as unknown as { current_period_end?: number }).current_period_end;
 
-  await supabase
-    .from('profiles')
-    .update({
-      plan,
-      credits: planConfig.credits,
-      subscription_id: subscription.id,
-      subscription_status: subscription.status,
-      subscription_current_period_end: new Date((subscription as unknown as { current_period_end: number }).current_period_end * 1000),
-    })
-    .eq('id', userId);
+  const patch: Record<string, unknown> = {
+    plan,
+    subscription_id: subscription.id,
+    subscription_status: subscription.status,
+    ...(typeof periodEnd === 'number'
+      ? { subscription_current_period_end: new Date(periodEnd * 1000).toISOString() }
+      : {}),
+  };
+
+  // Tylko nowe subskrypcje dostają pulę planu. `updated` nie kasuje dokupionych pakietów.
+  if (options.grantInitialCredits && planConfig) {
+    patch.credits = planConfig.credits;
+  }
+
+  await supabase.from('profiles').update(patch).eq('id', userId);
 
   await supabase.from('subscriptions').upsert({
     user_id: userId,
@@ -726,7 +678,7 @@ export async function trackUsage(
     await deductCredits(userId, cost, action, metadata);
     return { success: true, cost };
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Insufficient credits') {
+    if (error instanceof Error && (error.message === 'Insufficient credits' || isInsufficientCreditsError(error))) {
       return { success: false, error: 'insufficient_credits', cost };
     }
     throw error;

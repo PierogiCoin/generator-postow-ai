@@ -105,7 +105,7 @@ export const OnboardingChecklist: React.FC = () => {
       <div className="flex items-center gap-2 mb-4">
         <Trophy className="w-5 h-5 text-amber-500" />
         <h3 className="font-display text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
-          Rozpocznij swoją przygodę
+          Rozpocznij
         </h3>
         <span className="ml-auto text-xs font-bold" style={{ color: 'var(--hero-accent)' }}>
           {progress}%
@@ -121,18 +121,14 @@ export const OnboardingChecklist: React.FC = () => {
       </div>
 
       {/* Steps */}
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         {STEPS.map((step) => {
           const isDone = completed.has(step.id);
           const Icon = step.icon;
           return (
             <div
               key={step.id}
-              className={`flex items-center gap-3 p-2 rounded-lg transition-colors ${
-                isDone
-                  ? 'bg-green-50 dark:bg-green-900/20'
-                  : 'bg-slate-50 dark:bg-slate-800/50'
-              }`}
+              className="flex items-center gap-3 p-2.5 border border-slate-200/70 dark:border-white/10"
             >
               {isDone ? (
                 <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0" />
@@ -141,7 +137,7 @@ export const OnboardingChecklist: React.FC = () => {
               )}
               <Icon className={`w-4 h-4 ${isDone ? 'text-green-500' : 'text-slate-400'}`} />
               <div className="flex-1 min-w-0">
-                <p className={`text-sm font-medium ${isDone ? 'text-green-700 dark:text-green-400 line-through' : 'text-slate-700 dark:text-slate-300'}`}>
+                <p className={`text-sm font-medium ${isDone ? 'text-slate-400 line-through' : 'text-slate-700 dark:text-slate-300'}`}>
                   {step.label}
                 </p>
                 <p className="text-xs text-slate-400">{step.description}</p>

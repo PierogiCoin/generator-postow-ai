@@ -29,28 +29,27 @@ interface PostPreviewProps {
 }
 
 const XPreview: React.FC<PostPreviewProps> = ({ result, formData, onEditImage, hideText, onUpdateResult, onAIAssistantAction, isAssistantLoading, streaming, lite }) => (
-  <div className={`border-2 border-slate-100 dark:border-slate-800 ${lite ? 'rounded-2xl border-none p-2' : 'rounded-[2rem] p-6'} bg-white dark:bg-slate-900/50 max-w-full text-sm shadow-xl shadow-slate-200/50 dark:shadow-none`}>
-    <div className="flex items-start gap-4">
+  <div className={`border border-slate-200/80 dark:border-white/10 ${lite ? 'rounded-2xl border-none p-2' : 'rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-900/5'} bg-white dark:bg-[#080d0b]/95 max-w-full text-sm backdrop-blur-xl`}>
+    <div className="flex items-start gap-3.5">
       <div className="flex-shrink-0 relative">
-        <UserCircleIcon className="w-12 h-12 text-slate-300 dark:text-slate-700" />
-        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-blue-500 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center">
-          <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>
+        <div className="w-11 h-11 rounded-full bg-slate-900 dark:bg-white flex items-center justify-center font-black text-sm text-white dark:text-slate-950 shadow-md">
+          {formData?.audience ? formData.audience.slice(0, 2).toUpperCase() : 'TY'}
         </div>
       </div>
       <div className="flex-grow min-w-0 overflow-hidden">
         <div className="flex justify-between items-center mb-1">
-          <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
-            <span className="font-black text-slate-900 dark:text-white truncate whitespace-normal">Twoja Marka</span>
-            <span className="text-slate-500 dark:text-slate-500 truncate whitespace-normal">@twojamarka</span>
-            <span className="text-slate-400 dark:text-slate-600">&middot; Teraz</span>
+          <div className="flex items-center gap-1.5 min-w-0 overflow-hidden flex-wrap">
+            <span className="font-extrabold text-slate-900 dark:text-white truncate">Twoja Marka</span>
+            <svg className="w-4 h-4 text-sky-400 fill-sky-400 shrink-0" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>
+            <span className="text-xs text-slate-400 font-medium">@twoja_marka · Teraz</span>
           </div>
-          <EllipsisHorizontalIcon className="w-5 h-5 text-slate-400 dark:text-slate-600" />
+          <span className="text-slate-400 text-xs font-bold">•••</span>
         </div>
         {!hideText && (
-          <div className="relative group/editor">
+          <div className="relative group/editor mt-1">
             <InteractiveEditor
               lite
-              className="text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-wrap mt-1"
+              className="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap font-normal"
               value={result.postText}
               onChange={(newText) => onUpdateResult({ ...result, postText: newText })}
               onAction={onAIAssistantAction}
@@ -60,31 +59,31 @@ const XPreview: React.FC<PostPreviewProps> = ({ result, formData, onEditImage, h
             />
           </div>
         )}
-        <div className="relative group mt-4 overflow-hidden rounded-[1.5rem] border-2 border-slate-100 dark:border-slate-800 shadow-lg">
+        <div className="relative group mt-3.5 overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-md">
           {result.videoUrl ? (
             <div className="aspect-video bg-black overflow-hidden">
               <VideoPlayer src={result.videoUrl} className="w-full h-full object-cover" />
             </div>
           ) : result.imageUrl && (
             <>
-              <img src={result.imageUrl} alt="Podgląd posta" className="w-full object-cover aspect-video hover:scale-105 transition-transform duration-700" />
+              <img src={result.imageUrl} alt="Podgląd posta" className="w-full object-cover aspect-video hover:scale-[1.02] transition-transform duration-500" />
               {onEditImage && (
                 <button
                   onClick={onEditImage}
-                  className="absolute top-4 right-4 flex items-center gap-2 bg-black/60 text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/80"
+                  className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/70 hover:bg-black/90 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200"
                 >
-                  <PencilIcon className="w-3 h-3" />
-                  Edytuj
+                  <PencilIcon className="w-3.5 h-3.5" />
+                  Edytuj grafikę
                 </button>
               )}
             </>
           )}
         </div>
-        <div className="flex justify-between text-slate-500 dark:text-slate-500 mt-5 px-1 max-w-sm">
-          <button className="flex items-center gap-2 group transition-colors hover:text-blue-500"><div className="p-2 rounded-full group-hover:bg-blue-50 dark:group-hover:bg-blue-900/20"><ChatBubbleIcon className="w-5 h-5" /></div> <span className="text-xs font-bold">12</span></button>
-          <button className="flex items-center gap-2 group transition-colors hover:text-green-500"><div className="p-2 rounded-full group-hover:bg-green-50 dark:group-hover:bg-green-900/20"><ShareIcon className="w-5 h-5" /></div> <span className="text-xs font-bold">34</span></button>
-          <button className="flex items-center gap-2 group transition-colors hover:text-rose-500"><div className="p-2 rounded-full group-hover:bg-rose-50 dark:group-hover:bg-rose-900/20"><HeartIcon className="w-5 h-5" /></div> <span className="text-xs font-bold">156</span></button>
-          <button className="group transition-colors hover:text-blue-500"><div className="p-2 rounded-full group-hover:bg-blue-50 dark:group-hover:bg-blue-900/20"><BookmarkIcon className="w-5 h-5" /></div></button>
+        <div className="flex justify-between text-slate-400 dark:text-slate-400 mt-4 px-2 max-w-md text-xs font-semibold">
+          <button className="flex items-center gap-1.5 hover:text-sky-400 transition-colors"><ChatBubbleIcon className="w-4 h-4" /> <span>24</span></button>
+          <button className="flex items-center gap-1.5 hover:text-emerald-400 transition-colors"><ShareIcon className="w-4 h-4" /> <span>12</span></button>
+          <button className="flex items-center gap-1.5 hover:text-rose-400 transition-colors"><HeartIcon className="w-4 h-4" /> <span>189</span></button>
+          <button className="flex items-center gap-1.5 hover:text-sky-400 transition-colors"><BookmarkIcon className="w-4 h-4" /> <span>45</span></button>
         </div>
       </div>
     </div>
@@ -92,20 +91,26 @@ const XPreview: React.FC<PostPreviewProps> = ({ result, formData, onEditImage, h
 );
 
 const FacebookPreview: React.FC<PostPreviewProps> = ({ result, formData, onEditImage, hideText, onUpdateResult, onAIAssistantAction, isAssistantLoading, streaming, lite }) => (
-  <div className={`border-2 border-slate-100 dark:border-slate-800 ${lite ? 'rounded-2xl border-none' : 'rounded-[2rem] shadow-xl shadow-slate-200/50 dark:shadow-none'} bg-white dark:bg-slate-900/50 max-w-full overflow-hidden text-sm`}>
-    <div className="p-4 flex items-center gap-3">
-      <UserCircleIcon className="w-12 h-12 text-slate-300 dark:text-slate-700" />
-      <div>
-        <p className="font-black text-slate-900 dark:text-white">Twoja Marka</p>
-        <p className="text-[10px] uppercase tracking-widest font-black text-slate-400 dark:text-slate-600">Sponsorowane &middot; Teraz</p>
+  <div className={`border border-slate-200/80 dark:border-white/10 ${lite ? 'rounded-2xl border-none' : 'rounded-2xl shadow-xl shadow-slate-900/5'} bg-white dark:bg-[#080d0b]/95 max-w-full overflow-hidden text-sm backdrop-blur-xl`}>
+    <div className="p-4 flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-black text-xs text-white shadow-md">
+          {formData?.audience ? formData.audience.slice(0, 2).toUpperCase() : 'FB'}
+        </div>
+        <div>
+          <div className="flex items-center gap-1.5">
+            <p className="font-extrabold text-slate-900 dark:text-white text-sm">Twoja Marka</p>
+            <span className="w-3.5 h-3.5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[8px] font-black">✓</span>
+          </div>
+          <p className="text-[11px] text-slate-400 font-medium">Sponsorowane · 🌍 Publiczne</p>
+        </div>
       </div>
-      <div className="flex-grow" />
-      <EllipsisHorizontalIcon className="w-5 h-5 text-slate-400 dark:text-slate-600" />
+      <span className="text-slate-400 text-sm font-bold">•••</span>
     </div>
     {!hideText && (
       <InteractiveEditor
         lite
-        className="px-5 pb-4 text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed"
+        className="px-4 pb-3 text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-relaxed text-sm"
         value={result.postText}
         onChange={(newText) => onUpdateResult({ ...result, postText: newText })}
         onAction={onAIAssistantAction}
@@ -114,91 +119,90 @@ const FacebookPreview: React.FC<PostPreviewProps> = ({ result, formData, onEditI
         streaming={streaming}
       />
     )}
-    <div className="relative group w-full bg-slate-100 dark:bg-slate-900 h-[400px]">
+    <div className="relative group w-full bg-slate-100 dark:bg-slate-900 max-h-[440px] overflow-hidden">
       {result.videoUrl ? (
         <VideoPlayer src={result.videoUrl} className="w-full h-full object-cover bg-black" />
       ) : result.imageUrl && (
         <>
-          <img src={result.imageUrl} alt="Podgląd posta" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <img src={result.imageUrl} alt="Podgląd posta" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.01]" />
           {onEditImage && (
             <button
               onClick={onEditImage}
-              className="absolute top-4 right-4 flex items-center gap-2 bg-black/60 text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/80"
+              className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/70 hover:bg-black/90 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200"
             >
-              <PencilIcon className="w-3 h-3" />
-              Edytuj
+              <PencilIcon className="w-3.5 h-3.5" />
+              Edytuj grafikę
             </button>
           )}
         </>
       )}
     </div>
-    <div className="px-4 py-3 flex justify-between items-center text-xs text-slate-500 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
+    <div className="px-4 py-2.5 flex justify-between items-center text-xs text-slate-400 border-b border-slate-100 dark:border-white/5">
       <div className="flex items-center gap-1.5 font-bold">
-        <div className="flex -space-x-1">
-          <span className="bg-blue-500 p-1 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
-            <ThumbsUpIcon className="w-2.5 h-2.5 text-white" strokeWidth="3" />
-          </span>
-          <span className="bg-rose-500 p-1 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
-            <HeartIcon className="w-2.5 h-2.5 text-white" strokeWidth="3" />
-          </span>
-        </div>
-        <span>1.2K osób lubi to</span>
+        <span className="flex items-center gap-1 text-blue-500 font-semibold">👍❤️ 1.4K</span>
       </div>
-      <div className="font-bold">
-        <span>256 komentarzy</span>
-        <span className="ml-3">89 udostępnień</span>
+      <div className="font-semibold text-[11px]">
+        <span>48 komentarzy</span> · <span className="ml-1">19 udostępnień</span>
       </div>
     </div>
-    <div className="p-1 flex justify-around text-slate-600 dark:text-slate-400 font-black uppercase text-[10px] tracking-widest">
-      <button className="flex-1 flex items-center justify-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"><ThumbsUpIcon className="w-5 h-5" /> Lubię to!</button>
-      <button className="flex-1 flex items-center justify-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"><ChatBubbleIcon className="w-5 h-5" /> Komentarz</button>
-      <button className="flex-1 flex items-center justify-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"><ShareIcon className="w-5 h-5" /> Udostępnij</button>
+    <div className="p-1.5 flex justify-around text-slate-600 dark:text-slate-300 font-bold text-xs">
+      <button className="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors">👍 Lubię to!</button>
+      <button className="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors">💬 Komentarz</button>
+      <button className="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors">↗ Udostępnij</button>
     </div>
   </div>
 );
 
 const InstagramPreview: React.FC<PostPreviewProps> = ({ result, formData, onEditImage, hideText, onUpdateResult, onAIAssistantAction, isAssistantLoading, streaming, lite }) => (
-  <div className={`border-2 border-slate-100 dark:border-slate-800 ${lite ? 'rounded-2xl border-none' : 'rounded-[2rem] shadow-xl shadow-slate-200/50 dark:shadow-none'} bg-white dark:bg-slate-900/50 max-w-full overflow-hidden text-sm`}>
-    <div className="p-4 flex items-center gap-3">
-      <div className="w-10 h-10 rounded-full p-0.5 bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600">
-        <div className="w-full h-full rounded-full bg-white dark:bg-slate-900 p-0.5">
-          <UserCircleIcon className="w-full h-full text-slate-300 dark:text-slate-700" />
+  <div className={`border border-slate-200/80 dark:border-white/10 ${lite ? 'rounded-2xl border-none' : 'rounded-2xl shadow-xl shadow-slate-900/5'} bg-white dark:bg-[#080d0b]/95 max-w-full overflow-hidden text-sm backdrop-blur-xl`}>
+    <div className="p-3.5 sm:p-4 flex items-center justify-between">
+      <div className="flex items-center gap-2.5">
+        <div className="w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600">
+          <div className="w-full h-full rounded-full bg-white dark:bg-[#080d0b] p-0.5 flex items-center justify-center font-extrabold text-[10px] text-slate-900 dark:text-white">
+            {formData?.audience ? formData.audience.slice(0, 2).toUpperCase() : 'IG'}
+          </div>
+        </div>
+        <div>
+          <div className="flex items-center gap-1">
+            <p className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm">twoja_marka</p>
+            <span className="text-sky-400 text-xs">✓</span>
+          </div>
+          <p className="text-[10px] text-slate-400">Oryginalne audio · Sponsorowane</p>
         </div>
       </div>
-      <p className="font-black text-slate-900 dark:text-white">twojamarka</p>
-      <div className="flex-grow" />
-      <EllipsisHorizontalIcon className="w-5 h-5 text-slate-400 dark:text-slate-600" />
+      <span className="text-slate-400 text-xs font-bold">•••</span>
     </div>
-    <div className="relative group w-full aspect-square bg-slate-100 dark:bg-slate-900">
+    <div className="relative group w-full aspect-square bg-slate-100 dark:bg-slate-900 overflow-hidden">
       {result.videoUrl ? (
         <VideoPlayer src={result.videoUrl} className="w-full h-full object-cover bg-black" />
       ) : result.imageUrl && (
         <>
-          <img src={result.imageUrl} alt="Podgląd posta" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <img src={result.imageUrl} alt="Podgląd posta" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.01]" />
           {onEditImage && (
             <button
               onClick={onEditImage}
-              className="absolute top-4 right-4 flex items-center gap-2 bg-black/60 text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/80"
+              className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/70 hover:bg-black/90 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200"
             >
-              <PencilIcon className="w-3 h-3" />
-              Edytuj
+              <PencilIcon className="w-3.5 h-3.5" />
+              Edytuj grafikę
             </button>
           )}
         </>
       )}
     </div>
-    <div className="p-5">
-      <div className="flex items-center flex-wrap gap-5">
-        <HeartIcon className="w-7 h-7 text-slate-800 dark:text-slate-200 hover:scale-110 transition-transform cursor-pointer" />
-        <ChatBubbleIcon className="w-7 h-7 text-slate-800 dark:text-slate-200 hover:scale-110 transition-transform cursor-pointer" />
-        <ShareIcon className="w-7 h-7 text-slate-800 dark:text-slate-200 hover:scale-110 transition-transform cursor-pointer" />
-        <div className="flex-grow" />
-        <BookmarkIcon className="w-7 h-7 text-slate-800 dark:text-slate-200 hover:scale-110 transition-transform cursor-pointer" />
+    <div className="p-4 sm:p-5 space-y-2.5">
+      <div className="flex items-center justify-between text-slate-800 dark:text-slate-200">
+        <div className="flex items-center gap-4">
+          <HeartIcon className="w-6 h-6 hover:text-rose-500 cursor-pointer transition-colors" />
+          <ChatBubbleIcon className="w-6 h-6 hover:text-sky-500 cursor-pointer transition-colors" />
+          <ShareIcon className="w-6 h-6 hover:text-emerald-500 cursor-pointer transition-colors" />
+        </div>
+        <BookmarkIcon className="w-6 h-6 hover:text-amber-500 cursor-pointer transition-colors" />
       </div>
-      <p className="font-black mt-4 text-slate-900 dark:text-white">1,234 polubień</p>
+      <p className="font-extrabold text-xs text-slate-900 dark:text-white">Liczba polubień: 342</p>
       {!hideText && (
-        <div className="mt-2 text-slate-800 dark:text-slate-200 leading-relaxed">
-          <span className="font-black mr-1.5">twojamarka</span>
+        <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+          <span className="font-extrabold mr-1.5 text-slate-900 dark:text-white">twoja_marka</span>
           <InteractiveEditor
             lite
             inline
@@ -212,37 +216,36 @@ const InstagramPreview: React.FC<PostPreviewProps> = ({ result, formData, onEdit
           />
         </div>
       )}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {result.hashtags.map(h => <span key={h} className="text-blue-600 dark:text-blue-400 font-bold hover:underline cursor-pointer">#{h.replace('#', '')}</span>)}
-      </div>
-      <p className="text-xs font-bold text-slate-400 dark:text-slate-600 mt-4 uppercase tracking-widest hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">
-        Zobacz wszystkie 56 komentarzy
-      </p>
-      <div className="flex items-center gap-3 mt-4 border-t border-slate-100 dark:border-slate-800 pt-4">
-        <UserCircleIcon className="w-8 h-8 text-slate-200 dark:text-slate-800" />
-        <p className="text-sm font-bold text-slate-400 dark:text-slate-600">Dodaj komentarz...</p>
-      </div>
+      {result.hashtags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {result.hashtags.map(h => (
+            <span key={h} className="text-[11px] font-bold text-[var(--hero-accent)] hover:underline cursor-pointer">
+              #{h.replace('#', '')}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   </div>
 );
 
 const TikTokPreview: React.FC<PostPreviewProps> = ({ result, formData, hideText, onUpdateResult, onAIAssistantAction, isAssistantLoading, streaming }) => (
-  <div className="relative bg-black rounded-[3rem] overflow-hidden aspect-[9/16] max-w-[320px] mx-auto shadow-2xl border-[6px] border-slate-900 dark:border-black outline outline-2 outline-slate-800/30">
+  <div className="relative bg-black rounded-3xl overflow-hidden aspect-[9/16] max-w-[340px] mx-auto shadow-2xl border border-white/10">
     {result.videoUrl ? (
       <VideoPlayer src={result.videoUrl} className="w-full h-full object-cover" />
     ) : (
-      <div className="w-full h-full bg-slate-900 flex flex-col items-center justify-center text-white p-8 text-center italic opacity-50">
-        <FilmIcon className="w-12 h-12 mb-4 animate-pulse" />
-        Brak podglądu wideo
+      <div className="w-full h-full bg-slate-950 flex flex-col items-center justify-center text-white p-8 text-center opacity-60">
+        <FilmIcon className="w-12 h-12 mb-3 animate-pulse text-[var(--hero-accent)]" />
+        <span className="text-xs font-semibold">Podgląd wideo TikTok / Reels</span>
       </div>
     )}
-    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
-    <div className="absolute bottom-0 left-0 right-0 p-6 text-white text-sm">
-      <p className="font-black text-lg mb-2">@twojamarka</p>
+    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/30 pointer-events-none" />
+    <div className="absolute bottom-0 left-0 right-16 p-4 text-white text-xs">
+      <p className="font-black text-sm mb-1.5">@twoja_marka</p>
       {!hideText && (
         <InteractiveEditor
           lite
-          className="mt-1 whitespace-pre-wrap text-sm leading-snug drop-shadow-md"
+          className="whitespace-pre-wrap text-xs leading-snug drop-shadow-md text-slate-200"
           value={result.postText}
           onChange={(newText) => onUpdateResult({ ...result, postText: newText })}
           onAction={onAIAssistantAction}
@@ -251,56 +254,57 @@ const TikTokPreview: React.FC<PostPreviewProps> = ({ result, formData, hideText,
           streaming={streaming}
         />
       )}
-      <div className="flex items-center gap-3 mt-4 text-xs font-black uppercase tracking-widest bg-white/10 w-fit px-3 py-1.5 rounded-full backdrop-blur-md">
-        <MusicNoteIcon className="w-4 h-4 animate-spin-slow" />
-        <span>Oryginalny dźwięk</span>
+      <div className="flex items-center gap-2 mt-3 text-[10px] font-bold uppercase tracking-wider bg-white/15 w-fit px-2.5 py-1 rounded-full backdrop-blur-md">
+        <MusicNoteIcon className="w-3.5 h-3.5 animate-spin-slow" />
+        <span>Dźwięk oryginalny - Trendy</span>
       </div>
     </div>
-    <div className="absolute right-4 bottom-1/4 flex flex-col items-center gap-6 text-white">
-      <div className="relative">
-        <UserCircleIcon className="w-14 h-14 bg-white text-slate-900 rounded-full border-2 border-white shadow-xl" />
-        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-rose-500 w-5 h-5 rounded-full flex items-center justify-center text-white font-black text-[10px] ring-2 ring-white">+</div>
-      </div>
-      <div className="text-center group cursor-pointer">
-        <div className="bg-black/20 p-2 rounded-full backdrop-blur-md group-hover:scale-110 transition-transform">
-          <HeartIcon className="w-9 h-9" />
+    <div className="absolute right-3 bottom-8 flex flex-col items-center gap-4 text-white text-xs">
+      <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 p-0.5 shadow-lg">
+        <div className="w-full h-full rounded-full bg-black flex items-center justify-center font-bold text-[10px]">
+          TY
         </div>
-        <span className="text-xs font-black drop-shadow-md mt-1 block">12.3k</span>
       </div>
-      <div className="text-center group cursor-pointer">
-        <div className="bg-black/20 p-2 rounded-full backdrop-blur-md group-hover:scale-110 transition-transform">
-          <ChatBubbleIcon className="w-9 h-9" />
-        </div>
-        <span className="text-xs font-black drop-shadow-md mt-1 block">456</span>
+      <div className="text-center cursor-pointer">
+        <HeartIcon className="w-7 h-7 text-rose-500 fill-rose-500 drop-shadow" />
+        <span className="text-[10px] font-bold mt-0.5 block">24.5k</span>
       </div>
-      <div className="text-center group cursor-pointer">
-        <div className="bg-black/20 p-2 rounded-full backdrop-blur-md group-hover:scale-110 transition-transform">
-          <ShareIcon className="w-9 h-9" />
-        </div>
-        <span className="text-xs font-black drop-shadow-md mt-1 block">789</span>
+      <div className="text-center cursor-pointer">
+        <ChatBubbleIcon className="w-7 h-7 drop-shadow" />
+        <span className="text-[10px] font-bold mt-0.5 block">312</span>
       </div>
-      <div className="w-12 h-12 rounded-full bg-slate-800 border-4 border-slate-700 animate-spin-slow overflow-hidden mt-4">
-        <div className="w-full h-full bg-gradient-to-tr from-purple-500 to-pink-500 opacity-50" />
+      <div className="text-center cursor-pointer">
+        <ShareIcon className="w-7 h-7 drop-shadow" />
+        <span className="text-[10px] font-bold mt-0.5 block">850</span>
       </div>
     </div>
   </div>
 );
 
 const LinkedInPreview: React.FC<PostPreviewProps> = ({ result, formData, onEditImage, hideText, onUpdateResult, onAIAssistantAction, isAssistantLoading, streaming }) => (
-  <div className="border-2 border-slate-100 dark:border-slate-800 rounded-[2rem] bg-white dark:bg-slate-900/50 max-w-full shadow-xl shadow-slate-200/50 dark:shadow-none overflow-hidden text-sm font-sans">
-    <div className="p-5 flex items-start gap-4">
-      <UserCircleIcon className="w-14 h-14 text-slate-300 dark:text-slate-700" />
-      <div className="flex-grow">
-        <p className="font-black text-slate-900 dark:text-white">Twoja Firma</p>
-        <p className="text-[10px] uppercase tracking-widest font-black text-slate-400 dark:text-slate-600">1,234 obserwujących</p>
-        <p className="text-[10px] text-slate-400 dark:text-slate-600 font-bold uppercase tracking-widest mt-0.5">Teraz &bull; <span className="inline-flex items-center gap-1">Publiczny <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" /></svg></span></p>
+  <div className="border border-slate-200/80 dark:border-white/10 rounded-2xl bg-white dark:bg-[#080d0b]/95 max-w-full shadow-xl shadow-slate-900/5 overflow-hidden text-sm font-sans backdrop-blur-xl">
+    <div className="p-4 sm:p-5 flex items-start justify-between">
+      <div className="flex items-start gap-3">
+        <div className="w-11 h-11 rounded-full bg-sky-700 flex items-center justify-center font-black text-xs text-white shadow-md">
+          {formData?.audience ? formData.audience.slice(0, 2).toUpperCase() : 'LI'}
+        </div>
+        <div>
+          <div className="flex items-center gap-1.5">
+            <p className="font-extrabold text-slate-900 dark:text-white text-sm">Twoja Marka · B2B</p>
+            <span className="text-[11px] text-slate-400 font-semibold">· 1. stopień</span>
+          </div>
+          <p className="text-[11px] text-slate-400 font-medium">Ekspert w branży · 4 520 obserwujących</p>
+          <p className="text-[10px] text-slate-500 mt-0.5 flex items-center gap-1"><span>1 godz.</span> · <span>🌐 Publiczny</span></p>
+        </div>
       </div>
-      <EllipsisHorizontalIcon className="w-5 h-5 text-slate-400 dark:text-slate-600" />
+      <button type="button" className="px-3 py-1 rounded-full border border-sky-500 text-sky-500 text-xs font-bold hover:bg-sky-500/10 transition-colors">
+        + Obserwuj
+      </button>
     </div>
     {!hideText && (
       <InteractiveEditor
         lite
-        className="px-5 pb-4 text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed text-[15px]"
+        className="px-4 sm:px-5 pb-4 text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-relaxed text-sm sm:text-[15px]"
         value={result.postText}
         onChange={(newText) => onUpdateResult({ ...result, postText: newText })}
         onAction={onAIAssistantAction}
@@ -311,19 +315,19 @@ const LinkedInPreview: React.FC<PostPreviewProps> = ({ result, formData, onEditI
     )}
 
     {(result.imageUrl || result.videoUrl) && (
-      <div className="relative group w-full border-y border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+      <div className="relative group w-full border-y border-slate-100 dark:border-white/5 bg-slate-50 dark:bg-slate-900">
         {result.videoUrl ? (
           <VideoPlayer src={result.videoUrl} className="w-full h-full object-cover bg-black aspect-video" />
         ) : result.imageUrl && (
           <>
-            <img src={result.imageUrl} alt="Podgląd posta" className="w-full h-full object-cover max-h-[500px] transition-transform duration-700 group-hover:scale-105" />
+            <img src={result.imageUrl} alt="Podgląd posta" className="w-full h-full object-cover max-h-[500px] transition-transform duration-500 group-hover:scale-[1.01]" />
             {onEditImage && (
               <button
                 onClick={onEditImage}
-                className="absolute top-4 right-4 flex items-center gap-2 bg-black/60 text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/80"
+                className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/70 hover:bg-black/90 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200"
               >
-                <PencilIcon className="w-3 h-3" />
-                Edytuj
+                <PencilIcon className="w-3.5 h-3.5" />
+                Edytuj grafikę
               </button>
             )}
           </>
@@ -331,11 +335,11 @@ const LinkedInPreview: React.FC<PostPreviewProps> = ({ result, formData, onEditI
       </div>
     )}
 
-    <div className="p-3 px-5 flex justify-around text-slate-600 dark:text-slate-400 font-black uppercase text-[10px] tracking-widest">
-      <button className="flex-1 flex items-center justify-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"><ThumbsUpIcon className="w-5 h-5 text-blue-500" /> Poleć</button>
-      <button className="flex-1 flex items-center justify-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"><ChatBubbleIcon className="w-5 h-5" /> Komentarz</button>
-      <button className="flex-1 flex items-center justify-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"><ShareIcon className="w-5 h-5" /> Udostępnij</button>
-      <button className="flex-1 flex items-center justify-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"><SendIcon className="w-5 h-5" /> Wyślij</button>
+    <div className="p-2 sm:p-3 px-4 flex justify-around text-slate-600 dark:text-slate-400 font-bold text-xs">
+      <button className="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 hover:text-sky-500 transition-colors"><ThumbsUpIcon className="w-4 h-4 text-sky-500" /> Doceń</button>
+      <button className="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 hover:text-sky-500 transition-colors"><ChatBubbleIcon className="w-4 h-4" /> Skomentuj</button>
+      <button className="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 hover:text-sky-500 transition-colors"><ShareIcon className="w-4 h-4" /> Udostępnij</button>
+      <button className="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 hover:text-sky-500 transition-colors"><SendIcon className="w-4 h-4" /> Wyślij</button>
     </div>
   </div>
 );

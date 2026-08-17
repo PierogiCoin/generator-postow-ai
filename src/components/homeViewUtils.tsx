@@ -12,7 +12,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-export type HomeAnchor = 'demo' | 'jak-to-dziala' | 'dlaczego-my' | 'branze' | 'how-it-works' | 'features' | 'use-cases' | 'faq';
+export type HomeAnchor = 'demo' | 'problem' | 'jak-to-dziala' | 'dlaczego-my' | 'branze' | 'cennik' | 'how-it-works' | 'features' | 'use-cases' | 'faq';
 
 // ============================================================
 // Hooks

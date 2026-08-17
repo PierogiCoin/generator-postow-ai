@@ -1,8 +1,9 @@
 import React from 'react';
 import type { UsageStats } from '../types';
 import { UserPlan } from '../types';
-import { getPlanByUserPlan } from '@/config/subscriptionPlans';
+import { creditPoolForUser } from '@/config/subscriptionPlans';
 import { SparklesIcon } from './icons/SparklesIcon';
+import { useAuth } from '../contexts/AuthContext';
 
 interface SubscriptionStatusProps {
   credits: number;
@@ -28,8 +29,8 @@ export const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({
   onUpgrade,
   stats,
 }) => {
-  const planConfig = getPlanByUserPlan(userPlan);
-  const planCredits = planConfig.credits;
+  const { user } = useAuth();
+  const planCredits = creditPoolForUser(userPlan, user?.dealSource, user?.dealTier);
   const isFreePlan = userPlan === UserPlan.Free;
   const generationsThisMonth = stats?.totalGenerations ?? 0;
 

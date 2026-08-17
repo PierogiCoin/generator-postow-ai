@@ -7,6 +7,8 @@ import { SocialHistoryModal } from './SocialHistoryModal';
 import { socialConnectionsService } from '../services/socialConnectionsService';
 import { loadAutoPublishPrefs } from '../utils/autoPublishPrefs';
 import type { SocialConnection } from '../types/socialPublishing';
+import { Surface } from '@/components/ui/PageHeader';
+import { DashEmpty, DashPanelHeader } from '@/components/dashboard/DashboardPrimitives';
 
 const PLATFORM_ICONS: Record<string, string> = {
     facebook: '👥', instagram: '📸', linkedin: '💼', twitter: '𝕏', tiktok: '🎵'
@@ -32,7 +34,7 @@ export const SocialStatusCard: React.FC = () => {
             const data = await socialConnectionsService.getConnections(user.id);
             setConnections(data);
             setAutoPublishOn(Boolean(loadAutoPublishPrefs().autoPublishToConnected));
-        } catch (e) {
+        } catch {
             // ignore
         } finally {
             setLoading(false);
@@ -46,91 +48,83 @@ export const SocialStatusCard: React.FC = () => {
         setIsHistoryOpen(true);
     };
 
-    return (
-        <div className="glass-premium p-8 rounded-[2.5rem] border border-white/10 shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 opacity-[0.02] pointer-events-none">
-                <Wifi className="w-24 h-24 text-cyan-500" />
-            </div>
+    const statusHint =
+        connections.length === 0
+            ? t('dashboard.social.noConnections', 'Brak połączonych kont')
+            : autoPublishOn
+              ? t('dashboard.social.autoPublishActive', 'Auto-publikacja: włączona')
+              : t('dashboard.social.connectedOnly', 'Połączone · auto-publikacja wyłączona');
 
-            <div className="flex items-center justify-between mb-8 relative z-10">
-                <div>
-                    <h3 className="text-xl font-bold text-white tracking-tight">{t('dashboard.social.title', 'Połączone konta')}</h3>
-                    <div className="flex items-center gap-2 mt-1">
-                        <div className={`w-1.5 h-1.5 rounded-full ${
-                          connections.length > 0 && autoPublishOn
-                            ? 'bg-emerald-500 animate-pulse'
-                            : connections.length > 0
-                              ? 'bg-cyan-500'
-                              : 'bg-slate-400'
-                        }`} />
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            {connections.length === 0
-                                ? t('dashboard.social.noConnections', 'Brak połączonych kont')
-                                : autoPublishOn
-                                  ? t('dashboard.social.autoPublishActive', 'Auto-publikacja: włączona')
-                                  : t('dashboard.social.connectedOnly', 'KONTO POŁĄCZONE · AUTO-PUBLIKACJA: WYŁĄCZONA')}
-                        </span>
+    return (
+        <Surface className="p-5">
+            <DashPanelHeader
+                icon={<Wifi className="size-4" />}
+                title={t('dashboard.social.title', 'Połączone konta')}
+                hint={statusHint}
+                action={
+                    <div className="flex items-center gap-1">
+                        <button
+                            type="button"
+                            onClick={load}
+                            disabled={loading}
+                            className="size-8 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors"
+                            aria-label="Odśwież"
+                        >
+                            <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setIsSocialConnectionsModalOpen(true)}
+                            className="size-8 flex items-center justify-center text-white hover:brightness-110 transition-[filter]"
+                            style={{ backgroundColor: 'var(--hero-accent)' }}
+                            aria-label="Dodaj konto"
+                        >
+                            <Plus className="size-4" />
+                        </button>
                     </div>
-                </div>
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={load}
-                        disabled={loading}
-                        className="p-2 text-slate-400 hover:text-cyan-500 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition"
-                    >
-                        <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-                    </button>
-                    <button
-                        onClick={() => setIsSocialConnectionsModalOpen(true)}
-                        className="w-8 h-8 flex items-center justify-center bg-cyan-500 text-white rounded-xl hover:bg-cyan-600 transition shadow-md"
-                    >
-                        <Plus className="w-4 h-4" />
-                    </button>
-                </div>
-            </div>
+                }
+            />
 
             {connections.length === 0 ? (
-                <div className="text-center py-10 bg-white/[0.03] rounded-3xl border border-dashed border-white/10 relative z-10">
-                    <div className="w-14 h-14 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <Wifi className="w-7 h-7 text-emerald-400/60" />
-                    </div>
-                    <h4 className="text-sm font-bold text-white mb-2">Nie masz jeszcze połączonych kont</h4>
-                    <p className="text-[12px] text-slate-400 max-w-[220px] mx-auto mb-5 leading-relaxed">
-                        Połącz Instagram, Facebook lub LinkedIn, aby AI mogło analizować i publikować posty automatycznie.
-                    </p>
-                    <button
-                        onClick={() => setIsSocialConnectionsModalOpen(true)}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-emerald-500/30 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/10 hover:text-emerald-300 transition-all"
-                    >
-                        <SocialLinkIcon className="w-3.5 h-3.5" />
-                        Połącz konto
-                    </button>
-                </div>
-            ) : (
-                <div className="space-y-3 relative z-10">
-                    {connections.map((conn) => (
-                        <div
-                            key={conn.id}
-                            className="group flex items-center justify-between p-4 bg-white/40 dark:bg-slate-950/20 rounded-2xl border border-slate-200/50 dark:border-white/5 hover:border-cyan-500/50 transition-all shadow-sm"
+                <DashEmpty
+                    icon={<Wifi className="size-5" />}
+                    title="Nie masz jeszcze połączonych kont"
+                    hint="Połącz Instagram, Facebook lub LinkedIn."
+                    action={
+                        <button
+                            type="button"
+                            onClick={() => setIsSocialConnectionsModalOpen(true)}
+                            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold border"
+                            style={{
+                                color: 'var(--hero-accent)',
+                                borderColor: 'color-mix(in srgb, var(--hero-accent) 35%, transparent)',
+                            }}
                         >
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-white dark:bg-white/5 rounded-2xl flex items-center justify-center text-2xl shadow-sm border border-slate-200/50 dark:border-white/5 group-hover:scale-110 transition-transform">
-                                    <span>{PLATFORM_ICONS[conn.platform]}</span>
-                                </div>
-                                <div className="min-w-0">
-                                    <div className="text-sm font-bold text-slate-900 dark:text-white truncate uppercase tracking-tight">{conn.accountName}</div>
-                                    <div className="flex items-center gap-1.5">
-                                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
-                                        <div className="text-[9px] font-bold text-cyan-500 uppercase tracking-widest">{PLATFORM_NAMES[conn.platform]}</div>
-                                    </div>
-                                </div>
+                            <SocialLinkIcon className="size-3.5" />
+                            Połącz konto
+                        </button>
+                    }
+                />
+            ) : (
+                <div className="flex flex-col gap-2">
+                    {connections.map((conn) => (
+                        <div key={conn.id} className="dash-feed-row">
+                            <div className="size-10 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-lg shrink-0">
+                                <span>{PLATFORM_ICONS[conn.platform]}</span>
+                            </div>
+                            <div className="min-w-0 flex-grow">
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{conn.accountName}</p>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                    {PLATFORM_NAMES[conn.platform]}
+                                </p>
                             </div>
                             <button
+                                type="button"
                                 onClick={() => openHistory(conn)}
-                                className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-cyan-500 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition"
+                                className="size-9 flex items-center justify-center text-slate-400 hover:text-[var(--hero-accent)] transition-colors"
                                 title="Historia"
                             >
-                                <History className="w-5 h-5" />
+                                <History className="size-4" />
                             </button>
                         </div>
                     ))}
@@ -145,6 +139,6 @@ export const SocialStatusCard: React.FC = () => {
                     userId={user.id}
                 />
             )}
-        </div>
+        </Surface>
     );
 };

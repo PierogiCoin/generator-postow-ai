@@ -23,6 +23,12 @@ export async function POST(req: NextRequest) {
     }
 
     const { plan, interval } = parseResult.data;
+    if (plan === 'enterprise') {
+      return NextResponse.json(
+        { error: 'Plan Enterprise jest dostępny tylko przez kontakt ze sprzedażą.' },
+        { status: 400 }
+      );
+    }
     const planConfig = PRICING.subscriptions[plan];
     const priceId = interval === 'year' ? planConfig?.yearlyPriceId : planConfig?.priceId;
 

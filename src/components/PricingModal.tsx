@@ -24,6 +24,7 @@ import {
   type BillingInterval,
   type SubscriptionPlanConfig,
 } from '@/config/subscriptionPlans';
+import { supportMailto } from '@/config/contact';
 import { useEscapeClose } from '../hooks/useEscapeClose';
 
 interface PricingModalProps {
@@ -50,11 +51,11 @@ const FEATURE_ICONS: Record<string, React.FC<{ className?: string }>> = {
 };
 
 const primaryBtnClass =
-  'w-full mt-auto py-3 px-4 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-white hover:brightness-110';
+  'w-full mt-auto py-3.5 px-4 text-sm font-bold rounded-xl transition-all shadow-lg shadow-[var(--hero-accent)]/25 hover:brightness-110 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none text-white';
 const mutedBtnClass =
-  'w-full mt-auto py-3 px-4 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200';
+  'w-full mt-auto py-3.5 px-4 text-sm font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
 const secondaryBtnClass =
-  'w-full mt-auto py-3 px-4 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-slate-300 dark:border-white/15 text-slate-800 dark:text-slate-200 bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10';
+  'w-full mt-auto py-3.5 px-4 text-sm font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-slate-200 dark:border-white/15 text-slate-800 dark:text-slate-100 bg-white/80 dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 active:scale-[0.99] shadow-sm';
 
 const PlanCard: React.FC<{
   plan: SubscriptionPlanConfig;
@@ -69,6 +70,7 @@ const PlanCard: React.FC<{
   const isLoading = loadingPlan === plan.id;
   const isFree = plan.id === UserPlan.Free;
   const priceDisplay = formatSubscriptionPrice(plan, billingInterval);
+  const monthlyBaseDisplay = formatSubscriptionPrice(plan, 'month');
 
   let buttonText = isGuest && isPaidPlan(plan.id) ? t('pricing.cta_register') : t('pricing.cta_pay');
   let buttonDisabled = isLoading;
@@ -90,65 +92,77 @@ const PlanCard: React.FC<{
     }
   }
 
-  const cardClasses = `border rounded-lg p-6 flex flex-col h-full transition-colors duration-300 relative ${
-    plan.recommended
-      ? 'border-[var(--hero-accent)] bg-[var(--hero-accent-soft)] dark:bg-slate-800/60'
-      : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0a1220]/80'
+  const isRecommended = plan.recommended;
+
+  const cardClasses = `rounded-2xl p-6 sm:p-7 flex flex-col h-full transition-all duration-300 relative ${
+    isRecommended
+      ? 'border-2 border-[var(--hero-accent)] bg-gradient-to-b from-[var(--hero-accent-soft)]/50 via-white to-white dark:via-[#0a1220] dark:to-[#0a1220] shadow-xl shadow-[var(--hero-accent)]/15 lg:-translate-y-2 z-10'
+      : 'border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-[#0a1220]/80 shadow-md hover:border-slate-300 dark:hover:border-white/20'
   }`;
 
   return (
     <div className={cardClasses}>
-      {plan.recommended && (
-        <div className="absolute top-0 -translate-y-1/2 left-1/2 -translate-x-1/2">
+      {isRecommended && (
+        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20">
           <span
-            className="px-4 py-1 text-xs font-semibold text-white rounded-full uppercase tracking-wider"
+            className="px-4 py-1 text-[11px] font-black text-white rounded-full uppercase tracking-widest shadow-md flex items-center gap-1.5"
             style={{ backgroundColor: 'var(--hero-accent)' }}
           >
-            {t('pricing.recommended')}
+            <span className="text-amber-300">★</span> {t('pricing.recommended', 'Polecany')}
           </span>
         </div>
       )}
-      {plan.savingsPercent > 0 && !plan.recommended && (
-        <div className="absolute top-3 right-3">
-          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/40 px-2 py-0.5 rounded-md">
+      {plan.savingsPercent > 0 && !isRecommended && (
+        <div className="absolute top-4 right-4">
+          <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700/50 px-2 py-0.5 rounded-full">
             {t('pricing.savings_per_credit', { percent: plan.savingsPercent })}
           </span>
         </div>
       )}
-      <h3 className="text-xl font-semibold text-slate-900 dark:text-white text-center">{plan.namePl}</h3>
-      <div className="text-center my-4">
-        <p className="text-4xl font-bold text-slate-900 dark:text-white">
-          {priceDisplay.primary}
-          <span className="text-base font-normal text-slate-500 dark:text-slate-400">
-            {billingInterval === 'year' ? t('pricing.per_month_equiv') : t('pricing.per_month')}
-          </span>
+      <div className="text-center pt-1">
+        <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">{plan.namePl}</h3>
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 min-h-[2rem] leading-relaxed">
+          {t(`pricing.plan_desc.${plan.stripeKey}`, { defaultValue: plan.descriptionPl })}
         </p>
+      </div>
+
+      <div className="text-center my-5 py-3 border-y border-slate-100 dark:border-white/5">
+        {billingInterval === 'year' && !isFree && (
+          <div className="text-xs line-through text-slate-400 dark:text-slate-500 mb-0.5 font-semibold">
+            {monthlyBaseDisplay.primary} / mies.
+          </div>
+        )}
+        <div className="flex items-baseline justify-center gap-1">
+          <span className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+            {priceDisplay.primary}
+          </span>
+          <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+            {billingInterval === 'year' ? t('pricing.per_month_equiv', '/mies. (w rocznym)') : t('pricing.per_month', '/mies.')}
+          </span>
+        </div>
         {priceDisplay.secondary && (
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">{priceDisplay.secondary}</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-medium">{priceDisplay.secondary}</p>
         )}
         {priceDisplay.perCredit && (
-          <p className="text-xs mt-0.5" style={{ color: 'var(--hero-accent)' }}>
+          <div className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--hero-accent-soft)] text-[var(--hero-accent)] border border-[var(--hero-accent)]/20">
             {priceDisplay.perCredit}
-          </p>
+          </div>
         )}
       </div>
-      <p className="text-sm text-slate-500 dark:text-slate-400 text-center mb-6 min-h-[2.5rem]">
-        {t(`pricing.plan_desc.${plan.stripeKey}`, { defaultValue: plan.descriptionPl })}
-      </p>
 
       <div className="space-y-3 mb-8 flex-1">
         {plan.features.map((feature) => {
           const Icon = FEATURE_ICONS[feature.id] ?? CheckCircleIcon;
           return (
-            <div key={feature.id} className="flex items-start gap-3">
+            <div key={feature.id} className="flex items-start gap-2.5 text-xs sm:text-sm">
               <span className="flex-shrink-0 mt-0.5 text-[var(--hero-accent)]">
-                <Icon className="w-5 h-5" />
+                <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
               </span>
-              <span className="text-sm text-slate-700 dark:text-slate-300 flex-1">
+              <span className="text-slate-700 dark:text-slate-300 flex-1 leading-snug font-medium">
                 {t(`pricing.feature.${feature.id}`, { defaultValue: feature.labelPl })}
               </span>
               {feature.limit && (
-                <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                <span className="font-bold text-slate-900 dark:text-white whitespace-nowrap text-xs">
                   {feature.limit}
                 </span>
               )}
@@ -164,7 +178,17 @@ const PlanCard: React.FC<{
         onClick={() => onSubscribe(plan.id)}
         disabled={buttonDisabled}
       >
-        {isLoading ? t('pricing.redirecting') : buttonText}
+        {isLoading ? (
+          <span className="flex items-center justify-center gap-2">
+            <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            </svg>
+            <span>{t('pricing.redirecting', 'Przekierowanie...')}</span>
+          </span>
+        ) : (
+          buttonText
+        )}
       </button>
     </div>
   );
@@ -205,6 +229,8 @@ export const PricingModal: React.FC<PricingModalProps> = ({
       }
       return;
     }
+    const target = SUBSCRIPTION_PLANS.find((p) => p.id === newPlan);
+    if (target?.contactSalesOnly) return;
     if (!isPaidPlan(newPlan)) return;
 
     if (!user) {
@@ -243,10 +269,12 @@ export const PricingModal: React.FC<PricingModalProps> = ({
 
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL';
   const primaryPlans = SUBSCRIPTION_PLANS.filter((p) =>
-    [UserPlan.Free, UserPlan.Creator, UserPlan.Pro, UserPlan.Business].includes(p.id)
+    [UserPlan.Free, UserPlan.Creator, UserPlan.Pro].includes(p.id)
   );
-  const agencyPlan = SUBSCRIPTION_PLANS.find((p) => p.id === UserPlan.Agency)!;
-  const displayPlans = showAllPlans ? [...primaryPlans, agencyPlan] : primaryPlans;
+  const extraPlans = SUBSCRIPTION_PLANS.filter((p) =>
+    [UserPlan.Business, UserPlan.Agency].includes(p.id)
+  );
+  const displayPlans = showAllPlans ? [...primaryPlans, ...extraPlans] : primaryPlans;
 
   const formatLimitCell = (n: number, emptyZero = false) => {
     if (emptyZero && n === 0) return '—';
@@ -306,15 +334,6 @@ export const PricingModal: React.FC<PricingModalProps> = ({
       render: (plan) => (plan.flags.brandVoices === -1 ? '∞' : String(plan.flags.brandVoices)),
     },
     {
-      label: t('pricing.feature.api'),
-      render: (plan) =>
-        plan.flags.apiAccess ? (
-          <CheckCircleIcon className="w-5 h-5 text-emerald-500 mx-auto" />
-        ) : (
-          <span className="text-slate-300 dark:text-slate-600">—</span>
-        ),
-    },
-    {
       label: t('pricing.compare.price'),
       render: (plan) => formatSubscriptionPrice(plan, billingInterval).primary,
     },
@@ -322,42 +341,47 @@ export const PricingModal: React.FC<PricingModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity animate-fade-in"
-      style={{ animationDuration: '0.3s' }}
+      className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-50 transition-opacity animate-fade-in p-2 sm:p-4"
+      style={{ animationDuration: '0.25s' }}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="pricing-modal-title"
-        className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl p-6 md:p-8 w-full max-w-7xl m-4 relative overflow-y-auto max-h-[92vh] custom-scrollbar"
+        className="bg-white/95 dark:bg-[#0a1220]/95 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-2xl p-5 sm:p-8 md:p-10 w-full max-w-7xl relative overflow-y-auto max-h-[92vh] custom-scrollbar overflow-x-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="absolute -top-32 -left-32 w-72 h-72 bg-[var(--hero-accent)]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 -right-32 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 z-50 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-2xl leading-none"
+          className="absolute top-4 right-4 z-50 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 transition-all text-xl"
           aria-label={t('pricing.close')}
         >
-          ×
+          ✕
         </button>
 
-        <div className="text-center max-w-2xl mx-auto pr-8">
+        <div className="text-center max-w-2xl mx-auto px-4">
           <p
-            className="text-[11px] font-semibold uppercase tracking-[0.18em]"
+            className="text-[11px] font-bold uppercase tracking-[0.2em]"
             style={{ color: 'var(--hero-accent)' }}
           >
-            Pricing
+            {t('pricing.kicker', 'Inwestycja w Twój zasięg')}
           </p>
-          <h2 id="pricing-modal-title" className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h2 id="pricing-modal-title" className="mt-1.5 font-display text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
             {t('pricing.title')}
           </h2>
-          <p className="mt-3 text-base text-slate-500 dark:text-slate-400 leading-relaxed">{t('pricing.subtitle')}</p>
+          <p className="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-lg mx-auto">
+            {t('pricing.subtitle')}
+          </p>
         </div>
 
         {!user && (
           <div
-            className="mt-6 max-w-2xl mx-auto rounded-xl border px-4 py-3 text-sm text-center"
+            className="mt-5 max-w-xl mx-auto rounded-xl border px-4 py-2.5 text-xs text-center font-medium shadow-sm"
             style={{
               backgroundColor: 'var(--hero-accent-soft)',
               borderColor: 'var(--hero-accent)',
@@ -368,47 +392,52 @@ export const PricingModal: React.FC<PricingModalProps> = ({
           </div>
         )}
 
-        <div className="mt-6 flex justify-center">
+        <div className="mt-6 flex flex-col items-center gap-2">
           <div
             role="group"
             aria-label={t('pricing.billing_toggle_label')}
-            className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-800/60"
+            className="inline-flex rounded-2xl border border-slate-200/90 dark:border-white/10 p-1.5 bg-slate-100/90 dark:bg-slate-900/80 shadow-inner"
           >
             <button
               type="button"
               onClick={() => setBillingInterval('month')}
-              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
+              className={`px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all ${
                 billingInterval === 'month'
-                  ? 'text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/5'
+                  ? 'text-white shadow-md'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               style={billingInterval === 'month' ? { backgroundColor: 'var(--hero-accent)' } : undefined}
             >
-              {t('pricing.billing_monthly')}
+              {t('pricing.billing_monthly', 'Miesięcznie')}
             </button>
             <button
               type="button"
               onClick={() => setBillingInterval('year')}
-              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
+              className={`px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center gap-1.5 ${
                 billingInterval === 'year'
-                  ? 'text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/5'
+                  ? 'text-white shadow-md'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               style={billingInterval === 'year' ? { backgroundColor: 'var(--hero-accent)' } : undefined}
             >
-              {t('pricing.billing_yearly')}
-              <span className="ml-1.5 text-[10px] font-bold opacity-90">{t('pricing.billing_yearly_badge')}</span>
+              <span>{t('pricing.billing_yearly', 'Rocznie')}</span>
+              <span className="px-2 py-0.5 text-[10px] font-black bg-emerald-500 text-white rounded-full uppercase tracking-tight shadow-sm">
+                -20%
+              </span>
             </button>
           </div>
+          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+            🎁 2 miesiące w cenie rocznej gratis
+          </span>
         </div>
 
         {error && (
-          <div className="mt-6 bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 p-3 rounded-md text-sm text-center max-w-2xl mx-auto">
+          <div className="mt-5 bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 p-3.5 rounded-xl text-xs sm:text-sm text-center max-w-xl mx-auto font-medium">
             {error}
           </div>
         )}
 
-        <div className="mt-10 grid-auto-fit-sm items-stretch">
+        <div className="mt-8 grid-auto-fit-sm items-stretch gap-6">
           {displayPlans.map((plan) => (
             <PlanCard
               key={plan.stripeKey}
@@ -427,38 +456,59 @@ export const PricingModal: React.FC<PricingModalProps> = ({
             <button
               type="button"
               onClick={() => setShowAllPlans(true)}
-              className="text-sm font-semibold hover:underline"
+              className="text-xs sm:text-sm font-bold hover:underline inline-flex items-center gap-1.5"
               style={{ color: 'var(--hero-accent)' }}
             >
-              {t('pricing.show_agency')}
+              <span>{t('pricing.show_team_plans', 'Pokaż plany dla Zespołów i Agencji (Business & Agency)')}</span>
+              <span>↓</span>
             </button>
           </div>
         )}
 
-        <div className="mt-10">
+        {/* Trust Badges */}
+        <div className="mt-8 pt-6 border-t border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+          <div className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <span className="w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">✓</span>
+            <span>Bezpieczne płatności Stripe & BLIK</span>
+          </div>
+          <div className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <span className="w-6 h-6 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">⚡</span>
+            <span>Natychmiastowa aktywacja kredytów</span>
+          </div>
+          <div className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <span className="w-6 h-6 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold">📄</span>
+            <span>Faktura VAT 23% automatycznie</span>
+          </div>
+        </div>
+
+        {/* Comparison Accordion */}
+        <div className="mt-8">
           <button
             type="button"
             onClick={() => setShowComparison((v) => !v)}
             aria-expanded={showComparison}
-            className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-left"
+            className="w-full flex items-center justify-between gap-3 px-5 py-4 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-all text-left"
           >
-            <span className="text-base font-bold text-slate-900 dark:text-white">{t('pricing.compare_title')}</span>
-            <span className="text-xs font-bold text-slate-500">
-              {showComparison ? t('pricing.hide') : t('pricing.show')}
-            </span>
+            <div className="flex items-center gap-2.5">
+              <span className="text-base font-bold text-slate-900 dark:text-white">{t('pricing.compare_title', 'Szczegółowe porównanie funkcji')}</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--hero-accent)]">
+              <span>{showComparison ? t('pricing.hide', 'Zwiń') : t('pricing.show', 'Rozwiń tabelę')}</span>
+              <span className={`transform transition-transform duration-200 ${showComparison ? 'rotate-180' : ''}`}>▼</span>
+            </div>
           </button>
           {showComparison && (
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-sm border-collapse min-w-[640px]">
+            <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200/80 dark:border-white/10 p-2 bg-white/50 dark:bg-slate-900/30">
+              <table className="w-full text-xs sm:text-sm border-collapse min-w-[640px]">
                 <thead>
                   <tr className="border-b-2 border-slate-200 dark:border-slate-700">
-                    <th className="text-left py-3 px-4 font-semibold text-slate-500 dark:text-slate-400">
+                    <th className="text-left py-3 px-4 font-bold text-slate-500 dark:text-slate-400">
                       {t('pricing.compare_feature')}
                     </th>
                     {displayPlans.map((plan) => (
                       <th
                         key={plan.stripeKey}
-                        className={`text-center py-3 px-4 font-bold ${
+                        className={`text-center py-3 px-4 font-black ${
                           plan.recommended ? '' : 'text-slate-900 dark:text-white'
                         }`}
                         style={plan.recommended ? { color: 'var(--hero-accent)' } : undefined}
@@ -470,7 +520,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                 </thead>
                 <tbody>
                   {comparisonRows.map((row) => (
-                    <tr key={row.label} className="border-b border-slate-100 dark:border-slate-800">
+                    <tr key={row.label} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50/50 dark:hover:bg-white/[0.02]">
                       <td className="py-3 px-4 font-medium text-slate-700 dark:text-slate-300">{row.label}</td>
                       {displayPlans.map((plan) => (
                         <td
@@ -490,91 +540,76 @@ export const PricingModal: React.FC<PricingModalProps> = ({
 
         {(() => {
           const ent = SUBSCRIPTION_PLANS.find((p) => p.id === UserPlan.Enterprise)!;
-          const entPrice = formatSubscriptionPrice(ent, billingInterval);
           return (
-            <div className="mt-8 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-slate-50 dark:bg-slate-800/40">
+            <div className="mt-8 rounded-2xl border-2 border-dashed border-slate-300 dark:border-white/20 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-slate-50/60 dark:bg-slate-900/40">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{ent.namePl}</h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-purple-500/10 text-purple-600 dark:text-purple-400 mb-1">
+                  Dedykowane rozwiązania
+                </div>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">{ent.namePl}</h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
                   {t('pricing.plan_desc.enterprise', { defaultValue: ent.descriptionPl })}
                 </p>
-                <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2 whitespace-nowrap">
-                  {entPrice.primary}
-                  <span className="text-sm font-normal text-slate-500">
-                    {billingInterval === 'year' ? t('pricing.per_month_equiv') : t('pricing.per_month')}
-                  </span>
+                <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2">
+                  {t('pricing.enterprise_from', 'Od 2 990 zł / mc')}
                 </p>
-                {entPrice.secondary && (
-                  <p className="text-xs text-slate-400 mt-0.5">{entPrice.secondary}</p>
-                )}
               </div>
-              <div className="flex flex-col sm:flex-row gap-2 shrink-0">
-                {user && (
-                  <button
-                    type="button"
-                    disabled={loadingPlan === UserPlan.Enterprise}
-                    onClick={() => handleSubscribe(UserPlan.Enterprise)}
-                    className="px-5 py-2.5 text-sm font-semibold rounded-xl text-white hover:brightness-110 disabled:opacity-50"
-                    style={{ backgroundColor: 'var(--hero-accent)' }}
-                  >
-                    {loadingPlan === UserPlan.Enterprise ? t('pricing.redirecting') : t('pricing.cta_enterprise')}
-                  </button>
-                )}
-                <a
-                  href="mailto:support@aicontentpro.app?subject=Enterprise%20AI%20Content%20Pro"
-                  className="px-5 py-2.5 text-sm font-medium text-center rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-white dark:hover:bg-slate-800"
-                >
-                  {t('pricing.contact_sales')}
-                </a>
-              </div>
+              <a
+                href={supportMailto('Enterprise AI Content Pro')}
+                className="px-6 py-3 text-xs sm:text-sm font-bold text-center rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-all shrink-0 shadow-sm"
+              >
+                {t('pricing.contact_sales', 'Skontaktuj się z nami')}
+              </a>
             </div>
           );
         })()}
 
-        <div className="mt-10">
+        {/* Credit Packs Accordion */}
+        <div className="mt-8">
           <button
             type="button"
             onClick={() => setShowCredits((v) => !v)}
             aria-expanded={showCredits}
-            className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-left"
+            className="w-full flex items-center justify-between gap-3 px-5 py-4 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-all text-left"
           >
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('pricing.packs_title')}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('pricing.packs_subtitle')}</p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('pricing.packs_title', 'Jednorazowe doładowania kredytów')}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('pricing.packs_subtitle', 'Bez subskrypcji — kredyty nie wygasają')}</p>
             </div>
-            <span className="text-xs font-bold text-slate-500 shrink-0">
-              {showCredits ? t('pricing.hide') : t('pricing.show')}
-            </span>
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--hero-accent)] shrink-0">
+              <span>{showCredits ? t('pricing.hide', 'Zwiń') : t('pricing.show', 'Pokaż pakiety')}</span>
+              <span className={`transform transition-transform duration-200 ${showCredits ? 'rotate-180' : ''}`}>▼</span>
+            </div>
           </button>
           {showCredits && (
-            <div className="mt-4 grid-auto-fit-sm items-start">
+            <div className="mt-4 grid-auto-fit-sm items-start gap-4">
               {CREDIT_PACKS.map((pack) => {
                 const packPrice = formatCreditPackPrice(pack);
                 return (
                   <div
                     key={pack.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-700 p-5 bg-white dark:bg-slate-800 flex flex-col min-h-[280px]"
+                    className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-5 bg-white dark:bg-[#0a1220] flex flex-col min-h-[280px] shadow-sm hover:border-slate-300 dark:hover:border-white/20 transition-all"
                   >
                     <div className="min-h-[24px] mb-2">
                       {pack.badge && (
-                        <span className="text-xs font-bold text-emerald-700 bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-300 px-2 py-0.5 rounded-md">
+                        <span className="text-[10px] font-black text-emerald-700 bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800">
                           {pack.badge}
                         </span>
                       )}
                     </div>
-                    <h4 className="font-semibold text-slate-900 dark:text-white">
+                    <h4 className="font-bold text-slate-900 dark:text-white text-base">
                       {t(`pricing.pack.${pack.id}`, { defaultValue: pack.namePl })}
                     </h4>
-                    <p className="text-2xl font-bold mt-2 text-slate-900 dark:text-white whitespace-nowrap">
+                    <p className="text-2xl font-black mt-2 text-slate-900 dark:text-white whitespace-nowrap">
                       {pack.credits.toLocaleString(locale)}
-                      <span className="text-sm font-normal text-slate-500 ml-1">{t('pricing.credits_label')}</span>
+                      <span className="text-xs font-medium text-slate-500 ml-1">{t('pricing.credits_label', 'kredytów')}</span>
                     </p>
-                    <p className="text-lg font-semibold mt-1 whitespace-nowrap" style={{ color: 'var(--hero-accent)' }}>
+                    <p className="text-lg font-black mt-1 whitespace-nowrap" style={{ color: 'var(--hero-accent)' }}>
                       {packPrice.primary}
                     </p>
-                    <p className="text-xs text-slate-400 min-h-[16px]">{packPrice.secondary}</p>
+                    <p className="text-xs text-slate-400 min-h-[16px] font-medium">{packPrice.secondary}</p>
                     {packPrice.perCredit && (
-                      <p className="text-xs min-h-[16px]" style={{ color: 'var(--hero-accent)' }}>
+                      <p className="text-xs min-h-[16px] font-semibold" style={{ color: 'var(--hero-accent)' }}>
                         {packPrice.perCredit}
                       </p>
                     )}
@@ -582,9 +617,9 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                       type="button"
                       disabled={!user || loadingPack === pack.id}
                       onClick={() => handleCreditPack(pack.id)}
-                      className="mt-auto w-full py-2 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 disabled:opacity-50"
+                      className="mt-auto w-full py-2.5 text-xs font-bold rounded-xl border border-slate-200 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10 disabled:opacity-50 transition-all shadow-sm active:scale-[0.99]"
                     >
-                      {loadingPack === pack.id ? t('pricing.redirecting') : t('pricing.cta_buy_pack')}
+                      {loadingPack === pack.id ? t('pricing.redirecting', 'Przekierowanie...') : t('pricing.cta_buy_pack', 'Doładuj kredyty')}
                     </button>
                   </div>
                 );
@@ -593,7 +628,9 @@ export const PricingModal: React.FC<PricingModalProps> = ({
           )}
         </div>
 
-        <p className="text-center text-xs text-slate-400 mt-8">{t('pricing.disclaimer')}</p>
+        <p className="text-center text-xs text-slate-400 dark:text-slate-500 mt-8 leading-relaxed">
+          {t('pricing.disclaimer', 'Wszystkie podane ceny są cenami netto (+23% VAT dla klientów w Polsce). Możesz zrezygnować w dowolnej chwili.')}
+        </p>
       </div>
     </div>
   );

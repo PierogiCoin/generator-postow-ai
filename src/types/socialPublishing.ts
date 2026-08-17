@@ -18,11 +18,11 @@ export interface SocialConnection {
   accountName: string;
   accountHandle?: string;
   profileImageUrl?: string;
-  accessToken: string;
+  accessToken?: string;
   refreshToken?: string;
-  expiresAt: Date;
+  expiresAt?: Date;
   isActive: boolean;
-  connectedAt: Date;
+  connectedAt?: Date;
   lastSyncAt?: Date;
 }
 

@@ -168,11 +168,11 @@ export const BulkQueuePublisherModal: React.FC<BulkQueuePublisherModalProps> = (
         role="dialog"
         aria-modal="true"
         aria-labelledby="bulk-queue-title"
-        className="w-full max-w-lg max-h-[90vh] overflow-hidden rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-xl flex flex-col"
+        className="w-full max-w-lg max-h-[90vh] overflow-hidden bg-white dark:bg-[#0a1220] border border-slate-200 dark:border-white/10 shadow-xl flex flex-col"
       >
         <header className="flex items-start justify-between gap-3 p-5 border-b border-slate-200 dark:border-white/10">
           <div>
-            <h2 id="bulk-queue-title" className="text-lg font-extrabold text-slate-900 dark:text-white uppercase tracking-tight">
+            <h2 id="bulk-queue-title" className="font-display text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
               {t('calendar.bulk.title', 'Kolejka publikacji')}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
@@ -186,16 +186,16 @@ export const BulkQueuePublisherModal: React.FC<BulkQueuePublisherModalProps> = (
             type="button"
             onClick={onClose}
             disabled={isRunning}
-            className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 disabled:opacity-40"
+            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 disabled:opacity-40"
             aria-label={t('common.close', 'Zamknij')}
           >
             <XMarkIcon className="w-5 h-5" />
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-3">
+        <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-3">
           {candidates.length === 0 ? (
-            <div className="text-center py-10 border-2 border-dashed border-slate-200 dark:border-white/10 rounded-lg">
+            <div className="text-center py-10 border border-dashed border-slate-200 dark:border-white/10">
               <p className="text-sm text-slate-500">
                 {t(
                   'calendar.bulk.empty',
@@ -205,12 +205,12 @@ export const BulkQueuePublisherModal: React.FC<BulkQueuePublisherModalProps> = (
             </div>
           ) : (
             <>
-              <div className="flex gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800">
                 <button
                   type="button"
                   disabled={isRunning}
                   onClick={() => setMode('confirm_schedule')}
-                  className={`flex-1 text-xs font-bold py-2 rounded-lg transition ${
+                  className={`flex-1 text-xs font-bold py-2 transition ${
                     mode === 'confirm_schedule'
                       ? 'bg-white dark:bg-slate-900 text-[var(--hero-accent)] shadow-sm'
                       : 'text-slate-500'
@@ -222,7 +222,7 @@ export const BulkQueuePublisherModal: React.FC<BulkQueuePublisherModalProps> = (
                   type="button"
                   disabled={isRunning}
                   onClick={() => setMode('publish_now')}
-                  className={`flex-1 text-xs font-bold py-2 rounded-lg transition ${
+                  className={`flex-1 text-xs font-bold py-2 transition ${
                     mode === 'publish_now'
                       ? 'bg-white dark:bg-slate-900 text-[var(--hero-accent)] shadow-sm'
                       : 'text-slate-500'
@@ -248,14 +248,14 @@ export const BulkQueuePublisherModal: React.FC<BulkQueuePublisherModalProps> = (
                 </span>
               </div>
 
-              <ul className="space-y-2">
+              <ul className="flex flex-col gap-2">
                 {candidates.map((post) => {
                   const prog = progressById.get(post.id);
                   const checked = selectedIds.has(post.id);
                   return (
                     <li
                       key={post.id}
-                      className={`flex items-start gap-3 p-3 rounded-xl border ${
+                      className={`flex items-start gap-3 p-3 border ${
                         checked
                           ? 'border-[var(--hero-accent)]/40 bg-[var(--hero-accent-soft)]'
                           : 'border-slate-200 dark:border-white/10'

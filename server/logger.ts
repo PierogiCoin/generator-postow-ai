@@ -1,12 +1,5 @@
 import winston from 'winston';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// Define log levels
 const levels = {
   error: 0,
   warn: 1,
@@ -15,7 +8,6 @@ const levels = {
   debug: 4,
 };
 
-// Define colors for each level
 const colors = {
   error: 'red',
   warn: 'yellow',
@@ -26,89 +18,49 @@ const colors = {
 
 winston.addColors(colors);
 
-// Determine log level from environment
 const level = () => {
   const env = process.env.NODE_ENV || 'development';
-  const isDevelopment = env === 'development';
-  return isDevelopment ? 'debug' : 'info';
+  return env === 'development' ? 'debug' : 'info';
 };
 
-// Custom format for development
 const devFormat = winston.format.combine(
   winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   winston.format.colorize({ all: true }),
-  winston.format.printf(
-    (info) => `${info.timestamp} [${info.level}]: ${info.message}`
-  )
+  winston.format.printf((info) => `${info.timestamp} [${info.level}]: ${info.message}`)
 );
 
-// Custom format for production (JSON)
 const prodFormat = winston.format.combine(
   winston.format.timestamp(),
   winston.format.errors({ stack: true }),
   winston.format.json()
 );
 
-// Choose format based on environment
 const logFormat = process.env.NODE_ENV === 'production' ? prodFormat : devFormat;
 
-// Define transports
 const transports: winston.transport[] = [
-  // Console output
   new winston.transports.Console({
-    format: devFormat,
-  }),
-  
-  // Error logs
-  new winston.transports.File({
-    filename: path.join(__dirname, 'logs', 'error.log'),
-    level: 'error',
-    format: prodFormat,
-  }),
-  
-  // Combined logs
-  new winston.transports.File({
-    filename: path.join(__dirname, 'logs', 'combined.log'),
-    format: prodFormat,
-  }),
-  
-  // HTTP logs (for request tracking)
-  new winston.transports.File({
-    filename: path.join(__dirname, 'logs', 'http.log'),
-    level: 'http',
-    format: prodFormat,
+    format: process.env.NODE_ENV === 'production' ? prodFormat : devFormat,
   }),
 ];
 
-// Create logger instance
 const logger = winston.createLogger({
   level: level(),
   levels,
   format: logFormat,
   transports,
-  exceptionHandlers: [
-    new winston.transports.File({ 
-      filename: path.join(__dirname, 'logs', 'exceptions.log'),
-      format: prodFormat,
-    }),
-  ],
-  rejectionHandlers: [
-    new winston.transports.File({ 
-      filename: path.join(__dirname, 'logs', 'rejections.log'),
-      format: prodFormat,
-    }),
-  ],
 });
 
-// Morgan middleware integration for HTTP logging
 export const morganStream = {
   write: (message: string) => {
     logger.http(message.trim());
   },
 };
 
-// Helper functions for structured logging
-export const logRequest = (req: { method: string; url: string; ip?: string; header: (name: string) => string | undefined }, statusCode: number, duration: number) => {
+export const logRequest = (
+  req: { method: string; url: string; ip?: string; header: (name: string) => string | undefined },
+  statusCode: number,
+  duration: number
+) => {
   logger.http('Request completed', {
     method: req.method,
     url: req.url,

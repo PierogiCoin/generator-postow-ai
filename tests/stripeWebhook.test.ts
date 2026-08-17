@@ -1,54 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Request, Response } from 'express';
+import { NextRequest } from 'next/server';
 
 const constructEvent = vi.fn();
 const handleStripeWebhook = vi.fn();
 
-vi.mock('../server/stripe.js', () => ({
+vi.mock('@server/stripe', () => ({
   default: {
     webhooks: {
       constructEvent: (...args: unknown[]) => constructEvent(...args),
     },
   },
   handleStripeWebhook: (...args: unknown[]) => handleStripeWebhook(...args),
-  createCheckoutSession: vi.fn(),
-  createTrialCheckoutSession: vi.fn(),
-  createPortalSession: vi.fn(),
-  checkCredits: vi.fn(),
-  getUsageStats: vi.fn(),
-  PRICING: { subscriptions: {}, creditPacks: {}, costs: {} },
 }));
 
-vi.mock('../server/middleware/supabaseAuth.js', () => ({
-  requireSupabaseAuth: (_req: unknown, _res: unknown, next: () => void) => next(),
-}));
-
-vi.mock('../server/supabase.js', () => ({
-  supabase: { from: vi.fn() },
-}));
-
-vi.mock('../server/logger.js', () => ({
+vi.mock('@server/logger', () => ({
   default: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
 
-import { stripeWebhookHandler } from '../server/routes/payments';
+import { POST } from '../src/app/api/payments/webhook/route';
 
-function mockRes() {
-  const res = {
-    status: vi.fn(function (this: unknown) {
-      return this;
-    }),
-    json: vi.fn(function (this: unknown) {
-      return this;
-    }),
-  };
-  return res as unknown as Response & {
-    status: ReturnType<typeof vi.fn>;
-    json: ReturnType<typeof vi.fn>;
-  };
-}
-
-describe('stripeWebhookHandler', () => {
+describe('stripe webhook Next.js route', () => {
   const prevSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
   beforeEach(() => {
@@ -62,46 +33,59 @@ describe('stripeWebhookHandler', () => {
     else process.env.STRIPE_WEBHOOK_SECRET = prevSecret;
   });
 
-  it('zwraca 400 przy nieprawidłowej sygnaturze', async () => {
-    constructEvent.mockImplementation(() => {
-      throw new Error('Invalid signature');
+  it('returns 503 when STRIPE_WEBHOOK_SECRET is not set', async () => {
+    delete process.env.STRIPE_WEBHOOK_SECRET;
+    const req = new NextRequest('http://localhost:3000/api/payments/webhook', {
+      method: 'POST',
+      body: 'body',
     });
-
-    const req = {
-      headers: { 'stripe-signature': 'bad' },
-      body: Buffer.from('{}'),
-    } as unknown as Request;
-    const res = mockRes();
-
-    await stripeWebhookHandler(req, res);
-
-    expect(constructEvent).toHaveBeenCalled();
-    expect(handleStripeWebhook).not.toHaveBeenCalled();
-    expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ error: 'Invalid signature' });
+    const res = await POST(req);
+    expect(res.status).toBe(503);
   });
 
-  it('przyjmuje poprawny event i woła handleStripeWebhook', async () => {
-    const event = {
-      id: 'evt_1',
-      type: 'checkout.session.completed',
-      data: { object: {} },
-    };
+  it('returns 400 when signature header is missing', async () => {
+    const req = new NextRequest('http://localhost:3000/api/payments/webhook', {
+      method: 'POST',
+      body: 'body',
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(json.error).toBe('Missing stripe signature');
+  });
+
+  it('returns 400 when signature verification fails', async () => {
+    constructEvent.mockImplementation(() => {
+      throw new Error('invalid signature');
+    });
+
+    const req = new NextRequest('http://localhost:3000/api/payments/webhook', {
+      method: 'POST',
+      headers: { 'stripe-signature': 'sig_bad' },
+      body: 'raw_body',
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(json.error).toBe('invalid signature');
+  });
+
+  it('calls handleStripeWebhook and returns 200 on valid event', async () => {
+    const event = { id: 'evt_1', type: 'checkout.session.completed' };
     constructEvent.mockReturnValue(event);
     handleStripeWebhook.mockResolvedValue(undefined);
 
-    const rawBody = Buffer.from('{"id":"evt_1"}');
-    const req = {
-      headers: { 'stripe-signature': 't=1,v1=abc' },
-      body: rawBody,
-    } as unknown as Request;
-    const res = mockRes();
+    const req = new NextRequest('http://localhost:3000/api/payments/webhook', {
+      method: 'POST',
+      headers: { 'stripe-signature': 'sig_valid' },
+      body: 'raw_body',
+    });
 
-    await stripeWebhookHandler(req, res);
-
-    expect(constructEvent).toHaveBeenCalledWith(rawBody, 't=1,v1=abc', 'whsec_test');
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.received).toBe(true);
     expect(handleStripeWebhook).toHaveBeenCalledWith(event);
-    expect(res.json).toHaveBeenCalledWith({ received: true });
-    expect(res.status).not.toHaveBeenCalledWith(400);
   });
 });

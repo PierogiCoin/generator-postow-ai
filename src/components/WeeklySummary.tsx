@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useDataStore } from '../stores/dataStore';
 import { SparklesIcon } from './icons/SparklesIcon';
 import { ArrowRight } from 'lucide-react';
+import { Surface } from '@/components/ui/PageHeader';
+import { DashPanelHeader } from '@/components/dashboard/DashboardPrimitives';
 
 export const WeeklySummary: React.FC = () => {
     const { history } = useDataStore();
@@ -49,40 +51,35 @@ export const WeeklySummary: React.FC = () => {
 
     if (isEmpty) {
         return (
-            <div className="p-6 rounded-3xl border border-white/5 bg-white/[0.03] backdrop-blur-xl">
-                <div className="flex items-center gap-3 mb-4">
-                    <div className="w-9 h-9 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-                        <SparklesIcon className="w-4 h-4 text-emerald-400/60" style={{}} />
-                    </div>
-                    <h3 className="font-bold text-base text-white tracking-tight">Podsumowanie tygodnia</h3>
-                </div>
-                <p className="text-sm text-slate-400 leading-relaxed">
+            <Surface className="p-5 sm:p-6">
+                <DashPanelHeader
+                    icon={<SparklesIcon className="size-4" />}
+                    title="Podsumowanie tygodnia"
+                />
+                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                     Wygeneruj pierwszy post, aby zobaczyć statystyki tygodnia.
                 </p>
                 <button
                     type="button"
                     onClick={() => navigate('/generator')}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold hover:brightness-110 transition-[filter]"
+                    style={{ color: 'var(--hero-accent)' }}
                 >
-                    Generuj post <ArrowRight className="w-3.5 h-3.5" />
+                    Generuj post <ArrowRight className="size-3.5" />
                 </button>
-            </div>
+            </Surface>
         );
     }
 
     if (!summary) return null;
 
     return (
-        <div
-            className="p-5 sm:p-6 rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] backdrop-blur-xl"
-            style={{ boxShadow: 'inset 3px 0 0 0 rgba(16,185,129,0.5), 0 8px 32px rgba(0,0,0,0.36)' }}
-        >
-            <h3 className="font-bold text-lg text-white tracking-tight flex items-center gap-2 mb-2">
-                <SparklesIcon className="w-5 h-5 shrink-0 text-emerald-400" style={{}} />
-                Podsumowanie tygodnia
-            </h3>
-            <p className="text-sm text-slate-300 leading-relaxed">{summary}</p>
-        </div>
+        <Surface accent className="p-5 sm:p-6">
+            <DashPanelHeader
+                icon={<SparklesIcon className="size-4" />}
+                title="Podsumowanie tygodnia"
+            />
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{summary}</p>
+        </Surface>
     );
 };
-

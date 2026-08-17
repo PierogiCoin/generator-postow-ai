@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * CookieConsent — baner zgody cookies zgodny z GDPR/RODO.
  * Po zaakceptowaniu zapisuje zgodę w localStorage i emituje event
@@ -5,7 +7,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Cookie, X, Check } from 'lucide-react';
+import { Cookie, Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const CONSENT_KEY = 'cookie-consent-v1';
 
@@ -21,6 +24,7 @@ export function isCookieConsentAccepted(): boolean {
 }
 
 export const CookieConsent: React.FC = () => {
+  const { t } = useTranslation();
   const [choice, setChoice] = useState<ConsentChoice>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -54,32 +58,33 @@ export const CookieConsent: React.FC = () => {
 
           <div className="flex-1 min-w-0">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Ta strona używa plików cookies
+              {t('common.cookies.title')}
             </h3>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Używamy cookies do analizy ruchu (PostHog) i poprawy działania serwisu.
-              Klikając "Akceptuj" wyrażasz zgodę na przetwarzanie danych zgodnie z{' '}
+              {t('common.cookies.body_before')}{' '}
               <a href="/privacy" className="text-[var(--hero-accent)] underline">
-                polityką prywatności
-              </a>.
-              Możesz odrzucić — strona będzie działać normalnie bez analytics.
+                {t('common.cookies.privacy_link')}
+              </a>
+              {t('common.cookies.body_after')}
             </p>
           </div>
 
           <div className="shrink-0 flex gap-2 w-full sm:w-auto">
             <button
+              type="button"
               onClick={handleReject}
               className="flex-1 sm:flex-none min-h-[40px] px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 rounded-lg border border-slate-300 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors touch-manipulation"
             >
-              Odrzuć
+              {t('common.cookies.reject')}
             </button>
             <button
+              type="button"
               onClick={handleAccept}
               className="flex-1 sm:flex-none min-h-[40px] inline-flex items-center justify-center gap-1 px-4 py-2 text-xs font-semibold text-white rounded-lg hover:brightness-110 transition touch-manipulation"
               style={{ backgroundColor: 'var(--hero-accent)' }}
             >
               <Check className="w-3.5 h-3.5" />
-              Akceptuj
+              {t('common.cookies.accept')}
             </button>
           </div>
         </div>

@@ -10,15 +10,17 @@ import {
   redirectToLifetimeCheckout,
   setPendingLifetimeCheckout,
 } from '@/services/paymentService';
-import { OWN_LTD_PRICE_PLN, DEAL_TIERS } from '@/config/dealTiers';
+import { OWN_LTD_PRICE_PLN, OWN_LTD_VIDEO_CAP, lifetimeMonthlyCredits } from '@/config/dealTiers';
 import { getPlanByUserPlan } from '@/config/subscriptionPlans';
 import { UserPlan } from '@/types';
 
+const ownCredits = lifetimeMonthlyCredits('own', 1);
+
 const benefits = [
   'Jednorazowa opłata — bez miesięcznej subskrypcji',
-  `${DEAL_TIERS[1].monthlyCredits.toLocaleString('pl-PL')} kredytów odnawianych co miesiąc`,
-  'Analityka AI, strategista i kalendarz publikacji',
-  'Możliwość stack upgrade (Tier 2 / 3) przez kody AppSumo',
+  `${ownCredits.toLocaleString('pl-PL')} kredytów odnawianych co miesiąc`,
+  `Analityka AI, strategista, kalendarz — max ${OWN_LTD_VIDEO_CAP} wideo / mies.`,
+  'Stack upgrade (Tier 2 / 3) przez kody AppSumo',
 ];
 
 function DealPageContent() {
@@ -160,7 +162,7 @@ function DealPageContent() {
           <div>
             <dt className="font-semibold text-white">Czy kredyty się odnawiają?</dt>
             <dd className="mt-1 text-slate-400">
-              Tak — soft-cap miesięczny jak w Pro. Dokupisz pakiety kredytów, gdy skończą się w trakcie miesiąca.
+              Tak — 1 200 kredytów / mies. (soft-cap), max 2 wideo. Dokupisz pakiety, gdy skończą się w trakcie miesiąca.
             </dd>
           </div>
           <div>

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useContext, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthContext, AuthContextType } from '../contexts/AuthContext';
@@ -12,6 +14,7 @@ interface LoginModalProps {
 export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onSwitchToSignUp, onClose, subtitle }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState({ email: '', password: '' });
   const [isLoading, setIsLoading] = useState(false);
@@ -26,6 +29,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onSwitchToSignUp
         // Reset state on open
         setEmail('');
         setPassword('');
+        setShowPassword(false);
         setError(null);
         setValidationErrors({ email: '', password: '' });
     }
@@ -122,26 +126,29 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onSwitchToSignUp
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-modal-title"
-        className={`relative bg-white dark:bg-[#0a1220] border border-slate-200 dark:border-white/10 rounded-lg shadow-xl p-8 w-full max-w-md m-4 transform transition-all duration-300 ease-out ${isOpen && !isClosing ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
+        className={`relative bg-white/95 dark:bg-[#0a1220]/95 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-md m-4 transform transition-all duration-300 ease-out overflow-hidden ${isOpen && !isClosing ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
         onClick={e => e.stopPropagation()}
       >
+        <div className="absolute -top-24 -left-24 w-48 h-48 bg-[var(--hero-accent)]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+
         <button
           type="button"
           onClick={handleClose}
           aria-label={t('auth.loginCloseAria')}
-          className="absolute top-4 right-4 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 rounded-lg transition-colors"
+          className="absolute top-4 right-4 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-center" style={{ color: 'var(--hero-accent)' }}>
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-center" style={{ color: 'var(--hero-accent)' }}>
           {t('auth.loginEyebrow')}
         </p>
-        <h2 id="login-modal-title" className="mt-2 font-display text-2xl font-extrabold text-center text-slate-900 dark:text-white tracking-tight">
+        <h2 id="login-modal-title" className="mt-1.5 font-display text-2xl sm:text-3xl font-black text-center text-slate-900 dark:text-white tracking-tight">
           {t('auth.loginTitle')}
         </h2>
-        <p className="text-center text-slate-500 dark:text-slate-400 mt-2 mb-6 text-sm">
+        <p className="text-center text-slate-500 dark:text-slate-400 mt-1.5 mb-6 text-xs sm:text-sm">
           {subtitle || t('auth.loginSubtitle')}
         </p>
         
@@ -149,7 +156,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onSwitchToSignUp
           type="button"
           onClick={handleGoogle}
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-3 border border-slate-300 dark:border-white/15 bg-white dark:bg-[#071018] text-slate-800 dark:text-slate-100 font-semibold py-3 px-4 rounded-lg hover:bg-slate-50 dark:hover:bg-white/5 disabled:opacity-50 transition-colors mb-4"
+          className="w-full flex items-center justify-center gap-3 border border-slate-200 dark:border-white/15 bg-white dark:bg-[#071018] text-slate-800 dark:text-slate-100 font-bold text-sm py-3.5 px-4 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 hover:border-slate-300 dark:hover:border-white/25 active:scale-[0.99] disabled:opacity-50 transition-all mb-2.5 shadow-sm"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -160,74 +167,139 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onSwitchToSignUp
           {t('auth.loginGoogle')}
         </button>
 
-        <div className="relative mb-4">
+        {/* Przycisk logowania jako Gość Demo */}
+        <button
+          type="button"
+          onClick={async () => {
+            setIsLoading(true);
+            try {
+              await auth.login('gosc@generator-postow.pl', 'demo123');
+              handleClose();
+            } finally {
+              setIsLoading(false);
+            }
+          }}
+          disabled={isLoading}
+          className="w-full flex items-center justify-center gap-2 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-bold text-xs sm:text-sm py-3 px-4 rounded-xl active:scale-[0.99] disabled:opacity-50 transition-all mb-4"
+        >
+          <span>⚡ Wejdź jako Gość (Tryb Demo · 500 kredytów)</span>
+        </button>
+
+        <div className="relative mb-5">
           <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200 dark:border-white/10" /></div>
-          <div className="relative flex justify-center text-xs"><span className="px-2 bg-white dark:bg-[#0a1220] text-slate-400">{t('auth.loginOrEmail')}</span></div>
+          <div className="relative flex justify-center text-xs"><span className="px-3 bg-white dark:bg-[#0a1220] text-slate-400 font-medium">{t('auth.loginOrEmail')}</span></div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && <div className="bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 p-3 rounded-lg text-sm">{error}</div>}
+          {error && (
+            <div className="bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 p-3 rounded-xl text-sm flex items-start gap-2.5 animate-fade-in">
+              <svg className="w-5 h-5 flex-shrink-0 text-red-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>{error}</span>
+            </div>
+          )}
           
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('auth.loginEmailLabel')}</label>
-            <input
-              type="email"
-              id="login-email"
-              name="email"
-              value={email}
-              autoFocus
-              onChange={e => setEmail(e.target.value)}
-              onBlur={handleBlur}
-              required
-              className={`w-full bg-slate-50 dark:bg-[#071018] border rounded-lg py-3 px-3 focus:ring-2 focus:border-[var(--hero-accent)] transition ${validationErrors.email ? 'border-red-500 focus:ring-red-500' : 'border-slate-300 dark:border-white/15 focus:ring-[var(--hero-accent)]/40'}`}
-              placeholder={t('auth.loginEmailPlaceholder')}
-              aria-invalid={!!validationErrors.email}
-              aria-describedby="login-email-error"
-            />
-            {validationErrors.email && <p id="login-email-error" className="text-red-500 text-xs mt-1">{validationErrors.email}</p>}
+            <label htmlFor="login-email" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              {t('auth.loginEmailLabel')}
+            </label>
+            <div className="relative">
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                value={email}
+                autoFocus
+                autoComplete="email"
+                onChange={e => setEmail(e.target.value)}
+                onBlur={handleBlur}
+                required
+                className={`w-full bg-slate-50/80 dark:bg-[#071018]/90 border rounded-xl py-3 pl-3.5 pr-10 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-[var(--hero-accent)] transition-all ${validationErrors.email ? 'border-red-500 focus:ring-red-500/30' : 'border-slate-200 dark:border-white/10 focus:ring-[var(--hero-accent)]/30'}`}
+                placeholder={t('auth.loginEmailPlaceholder')}
+                aria-invalid={!!validationErrors.email}
+                aria-describedby={validationErrors.email ? "login-email-error" : undefined}
+              />
+              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                </svg>
+              </div>
+            </div>
+            {validationErrors.email && <p id="login-email-error" className="text-red-500 text-xs mt-1.5 font-medium">{validationErrors.email}</p>}
           </div>
           
           <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('auth.loginPasswordLabel')}</label>
-            <input
-              type="password"
-              id="login-password"
-              name="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              onBlur={handleBlur}
-              required
-              className={`w-full bg-slate-50 dark:bg-[#071018] border rounded-lg py-3 px-3 focus:ring-2 focus:border-[var(--hero-accent)] transition ${validationErrors.password ? 'border-red-500 focus:ring-red-500' : 'border-slate-300 dark:border-white/15 focus:ring-[var(--hero-accent)]/40'}`}
-              placeholder={t('auth.loginPasswordPlaceholder')}
-              aria-invalid={!!validationErrors.password}
-              aria-describedby="login-password-error"
-            />
-            {validationErrors.password && <p id="login-password-error" className="text-red-500 text-xs mt-1">{validationErrors.password}</p>}
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="login-password" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                {t('auth.loginPasswordLabel')}
+              </label>
+            </div>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="login-password"
+                name="password"
+                value={password}
+                autoComplete="current-password"
+                onChange={e => setPassword(e.target.value)}
+                onBlur={handleBlur}
+                required
+                className={`w-full bg-slate-50/80 dark:bg-[#071018]/90 border rounded-xl py-3 pl-3.5 pr-11 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-[var(--hero-accent)] transition-all ${validationErrors.password ? 'border-red-500 focus:ring-red-500/30' : 'border-slate-200 dark:border-white/10 focus:ring-[var(--hero-accent)]/30'}`}
+                placeholder={t('auth.loginPasswordPlaceholder')}
+                aria-invalid={!!validationErrors.password}
+                aria-describedby={validationErrors.password ? "login-password-error" : undefined}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                tabIndex={-1}
+                aria-label={showPassword ? "Ukryj hasło" : "Pokaż hasło"}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+              >
+                {showPassword ? (
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                  </svg>
+                ) : (
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                )}
+              </button>
+            </div>
+            {validationErrors.password && <p id="login-password-error" className="text-red-500 text-xs mt-1.5 font-medium">{validationErrors.password}</p>}
           </div>
           
           <button
             type="submit"
             disabled={isSubmitDisabled}
-            className="w-full flex items-center justify-center gap-2 text-white font-semibold py-3 px-4 rounded-lg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all mt-6"
+            className="w-full flex items-center justify-center gap-2 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-[var(--hero-accent)]/20 hover:brightness-110 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none transition-all mt-6"
             style={{ backgroundColor: 'var(--hero-accent)' }}
           >
             {isLoading ? (
-              <>
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <span className="flex items-center gap-2">
+                <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                t('auth.loginLoading')
-              </>
+                <span>{t('auth.loginLoading', 'Logowanie...')}</span>
+              </span>
             ) : (
-              t('auth.loginSubmit')
+              <span>{t('auth.loginSubmit')}</span>
             )}
           </button>
         </form>
         
-        <p className="text-center text-sm text-slate-500 dark:text-slate-400 mt-6">
+        <p className="text-center text-sm text-slate-500 dark:text-slate-400 mt-6 pt-4 border-t border-slate-100 dark:border-white/5">
           {t('auth.loginNoAccount')}{' '}
-          <button onClick={onSwitchToSignUp} className="font-semibold hover:underline" style={{ color: 'var(--hero-accent)' }}>
+          <button 
+            type="button"
+            onClick={onSwitchToSignUp} 
+            className="font-bold hover:underline ml-1" 
+            style={{ color: 'var(--hero-accent)' }}
+          >
             {t('auth.loginSignUp')}
           </button>
         </p>

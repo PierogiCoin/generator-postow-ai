@@ -167,7 +167,7 @@ create_pack credits_mega "Generator Postów AI — Credits Mega (7000)" 9999
 
 echo ""
 echo "=== Lifetime Deal (one-time) ==="
-if [ "$CURRENCY" = "pln" ]; then LTD_AMT=49900; else LTD_AMT=11900; fi
+if [ "$CURRENCY" = "pln" ]; then LTD_AMT=99900; else LTD_AMT=23900; fi
 LTD_EXISTING=$(stripe products search --query "metadata['app']:'${APP_META}' AND metadata['plan_key']:'lifetime'" --limit 1 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['data'][0]['id'] if d.get('data') else '')" || true)
 if [[ -n "$LTD_EXISTING" ]]; then
   LTD_PRODUCT="$LTD_EXISTING"

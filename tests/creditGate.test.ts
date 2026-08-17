@@ -1,161 +1,97 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Request, Response, NextFunction } from 'express';
+import { NextRequest } from 'next/server';
 
-const checkCredits = vi.fn();
-const deductCredits = vi.fn();
+const mockGetUser = vi.fn();
+const mockCheckCredits = vi.fn();
+const mockDeductCredits = vi.fn();
+const mockAssertVideoCap = vi.fn();
 
-vi.mock('../server/stripe.js', () => ({
-  checkCredits: (...args: unknown[]) => checkCredits(...args),
-  deductCredits: (...args: unknown[]) => deductCredits(...args),
-  PRICING: {
-    costs: {
-      generatePost: 10,
-      publishPost: 20,
-      generateImage: 50,
-      generateVideo: 200,
-      videoStoryShort: 200,
-      videoStoryMedium: 350,
-      videoStoryLong: 500,
-      contentOptimization: 25,
-      sentimentAnalysis: 15,
-      brandVoiceAnalysis: 30,
+vi.mock('@server/supabase', () => ({
+  supabase: {
+    auth: {
+      getUser: (...args: unknown[]) => mockGetUser(...args),
     },
   },
 }));
 
-vi.mock('../server/middleware/supabaseAuth.js', () => ({
-  requireSupabaseAuth: (_req: Request, _res: Response, next: NextFunction) => next(),
-  assertNoSpoofedUserId: (_req: Request, _res: Response, next: NextFunction) => next(),
+vi.mock('@server/stripe', () => ({
+  checkCredits: (...args: unknown[]) => mockCheckCredits(...args),
+  deductCredits: (...args: unknown[]) => mockDeductCredits(...args),
+  PRICING: {
+    costs: {
+      generatePost: 10,
+      generateImage: 50,
+      generateVideo: 200,
+    },
+  },
 }));
 
-vi.mock('../server/logger.js', () => ({
-  default: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
+vi.mock('@/lib/videoCap', () => ({
+  assertVideoCap: (...args: unknown[]) => mockAssertVideoCap(...args),
 }));
 
-import {
-  requireCredits,
-  creditGate,
-  videoStoryCreditCost,
-} from '../server/middleware/credits';
+import { withCredits, getAuthUser } from '../src/lib/api-utils';
 
-function mockRes() {
-  const res = {
-    statusCode: 200,
-    status: vi.fn(function (this: { statusCode: number }, code: number) {
-      this.statusCode = code;
-      return this;
-    }),
-    json: vi.fn(function (this: unknown, body?: unknown) {
-      return this;
-    }),
-    setHeader: vi.fn(),
-  };
-  return res as unknown as Response & {
-    statusCode: number;
-    status: ReturnType<typeof vi.fn>;
-    json: ReturnType<typeof vi.fn>;
-    setHeader: ReturnType<typeof vi.fn>;
-  };
-}
-
-describe('requireCredits', () => {
+describe('withCredits & getAuthUser Next.js API utils', () => {
   beforeEach(() => {
-    checkCredits.mockReset();
-    deductCredits.mockReset();
+    vi.clearAllMocks();
+    mockAssertVideoCap.mockResolvedValue({ ok: true });
   });
 
-  it('zwraca 401 bez użytkownika', async () => {
-    const req = { user: undefined, body: {} } as Request;
-    const res = mockRes();
-    const next = vi.fn();
-
-    await requireCredits('generatePost')(req, res, next);
-
-    expect(res.status).toHaveBeenCalledWith(401);
-    expect(next).not.toHaveBeenCalled();
+  it('rzuca 401, gdy brak tokenu Bearer', async () => {
+    const req = new NextRequest('http://localhost:3000/api/generate');
+    await expect(getAuthUser(req)).rejects.toMatchObject({ statusCode: 401 });
   });
 
-  it('zwraca 402 przy braku kredytów', async () => {
-    checkCredits.mockResolvedValue({
-      hasEnough: false,
-      currentCredits: 5,
-      requiredCredits: 10,
-      plan: 'free',
+  it('rzuca 403, gdy x-user-id nie zgadza się z tokenem', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'real-id' } }, error: null });
+    const req = new NextRequest('http://localhost:3000/api/generate', {
+      headers: {
+        authorization: 'Bearer valid-token',
+        'x-user-id': 'fake-id',
+      },
+    });
+    await expect(getAuthUser(req)).rejects.toMatchObject({ statusCode: 403 });
+  });
+
+  it('zwraca 402, gdy użytkownik nie ma wystarczająco kredytów', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
+    mockCheckCredits.mockResolvedValue({ hasEnough: false, currentCredits: 5, plan: 'free' });
+
+    const req = new NextRequest('http://localhost:3000/api/generate', {
+      headers: { authorization: 'Bearer valid-token' },
     });
 
-    const req = { user: { id: 'u1', email: 'a@b.c' }, body: {} } as Request;
-    const res = mockRes();
-    const next = vi.fn();
-
-    await requireCredits('generatePost')(req, res, next);
-
-    expect(checkCredits).toHaveBeenCalledWith('u1', 10);
-    expect(res.status).toHaveBeenCalledWith(402);
-    expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ error: 'insufficient_credits', required: 10 })
-    );
-    expect(next).not.toHaveBeenCalled();
+    const result = await withCredits(req, 'generatePost');
+    expect('error' in result).toBe(true);
+    if ('error' in result && result.error) {
+      expect(result.error.status).toBe(402);
+      const json = await result.error.json();
+      expect(json.error).toBe('insufficient_credits');
+    }
   });
 
-  it('przepuszcza i ustawia creditCost przy wystarczającym saldzie', async () => {
-    checkCredits.mockResolvedValue({
-      hasEnough: true,
-      currentCredits: 100,
-      requiredCredits: 20,
-      plan: 'pro',
+  it('zwraca user i deduct, gdy kredyty są wystarczające', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
+    mockCheckCredits.mockResolvedValue({ hasEnough: true, currentCredits: 100, plan: 'pro' });
+    mockDeductCredits.mockResolvedValue({ remainingCredits: 90 });
+
+    const req = new NextRequest('http://localhost:3000/api/generate', {
+      headers: { authorization: 'Bearer valid-token' },
     });
 
-    const req = { user: { id: 'u1', email: 'a@b.c' }, body: {} } as Request;
-    const res = mockRes();
-    const next = vi.fn();
+    const result = await withCredits(req, 'generatePost');
+    expect('user' in result).toBe(true);
+    if ('user' in result) {
+      expect(result.user.id).toBe('user-1');
+      expect(result.cost).toBe(10);
 
-    await requireCredits('publishPost')(req, res, next);
-
-    expect(req.creditCost).toBe(20);
-    expect(req.creditAction).toBe('publishPost');
-    expect(next).toHaveBeenCalledOnce();
-  });
-
-  it('używa dynamicznego cost resolvera', async () => {
-    checkCredits.mockResolvedValue({
-      hasEnough: true,
-      currentCredits: 999,
-      requiredCredits: 30,
-      plan: 'pro',
-    });
-
-    const req = {
-      user: { id: 'u1', email: 'a@b.c' },
-      body: { platforms: ['a', 'b', 'c'] },
-    } as Request;
-    const res = mockRes();
-    const next = vi.fn();
-
-    await requireCredits('generatePost', (r) => 10 * (r.body.platforms as string[]).length)(
-      req,
-      res,
-      next
-    );
-
-    expect(checkCredits).toHaveBeenCalledWith('u1', 30);
-    expect(req.creditCost).toBe(30);
-    expect(next).toHaveBeenCalledOnce();
-  });
-});
-
-describe('creditGate', () => {
-  it('składa auth + spoof check + credits + deduct', () => {
-    const chain = creditGate('generatePost');
-    expect(chain).toHaveLength(4);
-    expect(chain.every((fn) => typeof fn === 'function')).toBe(true);
-  });
-});
-
-describe('videoStoryCreditCost', () => {
-  it('mapuje długość wideo na tier kosztów', () => {
-    expect(videoStoryCreditCost({ body: { duration: 10 } } as Request)).toBe(200);
-    expect(videoStoryCreditCost({ body: { duration: 20 } } as Request)).toBe(350);
-    expect(videoStoryCreditCost({ body: { videoLength: 45 } } as Request)).toBe(500);
-    expect(videoStoryCreditCost({ body: {} } as Request)).toBe(200);
+      const remaining = await result.deduct('/api/generate', 'POST');
+      expect(remaining).toBe(90);
+      expect(mockDeductCredits).toHaveBeenCalledWith('user-1', 10, 'generatePost', {
+        path: '/api/generate',
+        method: 'POST',
+      });
+    }
   });
 });

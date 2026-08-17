@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import logger from './logger';
-import { DEAL_TIERS, type DealTier, type DealSource } from '../src/config/dealTiers';
+import { lifetimeMonthlyCredits, type DealTier, type DealSource } from '../src/config/dealTiers';
 import { addCredits } from './stripe';
 
 export function normalizeDealCode(code: string): string {
@@ -20,8 +20,7 @@ export async function assignLifetimePlan(
   tier: DealTier,
   source: DealSource
 ): Promise<{ credits: number }> {
-  const config = DEAL_TIERS[tier];
-  const credits = config.monthlyCredits;
+  const credits = lifetimeMonthlyCredits(source, tier);
 
   const { error } = await supabase
     .from('profiles')
@@ -70,9 +69,13 @@ export async function upgradeDealTier(
     throw new Error('Kod nie daje wyższego tieru niż aktualny');
   }
 
-  const config = DEAL_TIERS[newTier];
+  const source = profile.deal_source === 'appsumo' || profile.deal_source === 'own'
+    ? (profile.deal_source as DealSource)
+    : 'appsumo';
+  const previousMonthly = previousTier ? lifetimeMonthlyCredits(source, previousTier) : 0;
+  const nextMonthly = lifetimeMonthlyCredits(source, newTier);
   const currentCredits = typeof profile.credits === 'number' ? profile.credits : 0;
-  const creditDelta = Math.max(0, config.monthlyCredits - (previousTier ? DEAL_TIERS[previousTier].monthlyCredits : 0));
+  const creditDelta = Math.max(0, nextMonthly - previousMonthly);
   const newCredits = currentCredits + creditDelta;
 
   const { error: updateError } = await supabase

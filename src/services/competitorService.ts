@@ -85,14 +85,14 @@ function rowToCompetitor(row: CompetitorRow): TrackedCompetitor {
 }
 
 async function migrateLocalCompetitorsIfNeeded(userId: string): Promise<void> {
-  if (typeof localStorage === 'undefined') return;
+  if (typeof localStorage === 'undefined' || userId === 'guest_user_demo') return;
   const flagKey = `${MIGRATION_FLAG}_${userId}`;
   if (localStorage.getItem(flagKey)) return;
 
   const local = readLocalCompetitors(userId);
   const supabase = getSupabase();
 
-  if (local.length > 0) {
+  if (local.length > 0 && supabase) {
     const rows = local.map((c) => ({
       user_id: userId,
       handle: c.handle,
@@ -103,13 +103,17 @@ async function migrateLocalCompetitorsIfNeeded(userId: string): Promise<void> {
       added_at: c.addedAt,
     }));
 
-    const { error } = await supabase
-      .from('tracked_competitors')
-      .upsert(rows, { onConflict: 'user_id,platform,handle' });
+    try {
+      const { error } = await supabase
+        .from('tracked_competitors')
+        .upsert(rows, { onConflict: 'user_id,platform,handle' });
 
-    if (!error) {
-      localStorage.removeItem(storageKey(userId));
-      localStorage.removeItem(STORAGE_KEY);
+      if (!error) {
+        localStorage.removeItem(storageKey(userId));
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch {
+      // ignore in demo
     }
   }
 
@@ -117,21 +121,31 @@ async function migrateLocalCompetitorsIfNeeded(userId: string): Promise<void> {
 }
 
 export async function fetchTrackedCompetitors(userId: string): Promise<TrackedCompetitor[]> {
-  await migrateLocalCompetitorsIfNeeded(userId);
-
-  const supabase = getSupabase();
-  const { data, error } = await supabase
-    .from('tracked_competitors')
-    .select('*')
-    .eq('user_id', userId)
-    .order('added_at', { ascending: false });
-
-  if (error) {
-    console.warn('[competitors] Supabase fetch failed, falling back to localStorage', error.message);
+  if (userId === 'guest_user_demo') {
     return readLocalCompetitors(userId);
   }
 
-  return (data as CompetitorRow[]).map(rowToCompetitor);
+  await migrateLocalCompetitorsIfNeeded(userId);
+
+  try {
+    const supabase = getSupabase();
+    if (!supabase) return readLocalCompetitors(userId);
+
+    const { data, error } = await supabase
+      .from('tracked_competitors')
+      .select('*')
+      .eq('user_id', userId)
+      .order('added_at', { ascending: false });
+
+    if (error) {
+      console.warn('[competitors] Supabase fetch failed, falling back to localStorage', error.message);
+      return readLocalCompetitors(userId);
+    }
+
+    return (data as CompetitorRow[]).map(rowToCompetitor);
+  } catch {
+    return readLocalCompetitors(userId);
+  }
 }
 
 /** @deprecated Użyj fetchTrackedCompetitors — synchroniczny odczyt tylko z localStorage */

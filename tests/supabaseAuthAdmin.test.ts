@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { isAdminUser } from '../server/middleware/supabaseAuth';
+import { isAdminUser } from '../src/lib/adminAuth';
 
 describe('isAdminUser', () => {
   const prevIds = process.env.ADMIN_USER_IDS;

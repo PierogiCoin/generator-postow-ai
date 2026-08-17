@@ -12,6 +12,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useUIStore } from '../stores/uiStore';
 import { analytics, AnalyticsEvents } from '../services/analytics';
 import { X, Zap, CheckCircle2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { getPlanByUserPlan } from '@/config/subscriptionPlans';
 import { UserPlan } from '../types';
 
@@ -21,6 +22,7 @@ const SESSION_KEY = 'exitIntentShown';
 const DISMISS_KEY = 'exitIntentDismissed';
 
 export const ExitIntentPopup: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { setAuthModal } = useUIStore();
   const [isOpen, setIsOpen] = useState(false);
@@ -147,6 +149,15 @@ export const ExitIntentPopup: React.FC = () => {
 
   if (!isOpen) return null;
 
+  const locale = i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL';
+  const creditsLabel = freeCredits.toLocaleString(locale);
+  const benefits = [
+    t('home.exit_intent.b1'),
+    t('home.exit_intent.b2'),
+    t('home.exit_intent.b3'),
+    t('home.exit_intent.b4'),
+  ];
+
   return (
     <div ref={rootRef}>
       <div
@@ -160,9 +171,10 @@ export const ExitIntentPopup: React.FC = () => {
           onClick={(e) => e.stopPropagation()}
         >
           <button
+            type="button"
             onClick={handleClose}
             className="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
-            aria-label="Zamknij"
+            aria-label={t('home.exit_intent.close')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -172,27 +184,18 @@ export const ExitIntentPopup: React.FC = () => {
               className="text-[11px] font-semibold uppercase tracking-[0.18em]"
               style={{ color: 'var(--hero-accent)' }}
             >
-              Oferta
+              {t('home.exit_intent.kicker')}
             </p>
             <h2 className="mt-3 font-display text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Zaczekaj — darmowy start
+              {t('home.exit_intent.title')}
             </h2>
 
             <p className="mt-4 text-slate-600 dark:text-slate-300 text-base leading-relaxed">
-              Załóż konto Free i otrzymaj{' '}
-              <strong className="text-slate-900 dark:text-white">
-                {freeCredits.toLocaleString('pl-PL')} kredytów
-              </strong>{' '}
-              — bez karty płatniczej.
+              {t('home.exit_intent.body', { credits: creditsLabel })}
             </p>
 
             <div className="mt-6 space-y-2.5 text-left max-w-sm mx-auto">
-              {[
-                'Generowanie postów AI na start',
-                'Podstawowe platformy social media',
-                'Kalendarz i planowanie',
-                'Bez karty — bez zobowiązań',
-              ].map((benefit) => (
+              {benefits.map((benefit) => (
                 <div key={benefit} className="flex items-center gap-3">
                   <CheckCircle2 className="w-5 h-5 shrink-0" style={{ color: 'var(--hero-accent)' }} />
                   <span className="text-sm text-slate-700 dark:text-slate-300">{benefit}</span>
@@ -201,17 +204,16 @@ export const ExitIntentPopup: React.FC = () => {
             </div>
 
             <button
+              type="button"
               onClick={handleClaim}
               className="mt-8 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-white font-semibold text-base rounded-lg hover:brightness-110 transition-all"
               style={{ backgroundColor: 'var(--hero-accent)' }}
             >
               <Zap className="w-5 h-5" />
-              Załóż darmowe konto
+              {t('home.exit_intent.cta')}
             </button>
 
-            <p className="mt-4 text-xs text-slate-400">
-              Bez karty · Upgrade Pro (7 dni z kartą) dostępny w aplikacji
-            </p>
+            <p className="mt-4 text-xs text-slate-400">{t('home.exit_intent.note')}</p>
           </div>
         </div>
       </div>

@@ -22,6 +22,26 @@ export const CREDIT_COSTS = {
 
 export type CreditCostAction = keyof typeof CREDIT_COSTS;
 
+export const VIDEO_CREDIT_ACTIONS = [
+  'generateVideo',
+  'videoStoryShort',
+  'videoStoryMedium',
+  'videoStoryLong',
+] as const;
+
+/** Limity pokazywane w cenniku = to, co realnie da się kupić za pulę kredytów + cap wideo. */
+export function honestUsageLimits(
+  credits: number,
+  videoCap: number,
+  campaignCap: number
+): { text: number; image: number; video: number; campaign: number } {
+  const text = Math.floor(credits / CREDIT_COSTS.generatePost);
+  const image = Math.floor(credits / CREDIT_COSTS.generateImage);
+  const videoFromCredits = Math.floor(credits / CREDIT_COSTS.generateVideo);
+  const video = videoCap <= 0 ? 0 : Math.min(videoCap, videoFromCredits);
+  return { text, image, video, campaign: campaignCap };
+}
+
 /**
  * Konserwatywny szacunek kosztu generacji (pre-check przed wywołaniem API).
  * Może nieznacznie przewyższać faktyczny koszt — lepiej niż start bez wystarczających kredytów.

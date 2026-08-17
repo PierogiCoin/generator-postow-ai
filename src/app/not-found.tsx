@@ -6,6 +6,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { supportMailto } from '@/config/contact';
 
 
 export const NotFoundPage: React.FC = () => {
@@ -53,7 +54,7 @@ export const NotFoundPage: React.FC = () => {
         <p className="mt-12 text-sm text-slate-500">
           Potrzebujesz pomocy?{' '}
           <a
-            href="mailto:support@generatorpostow.pl"
+            href={supportMailto()}
             className="underline underline-offset-2 hover:text-slate-300"
             style={{ color: 'var(--hero-accent)' }}
           >

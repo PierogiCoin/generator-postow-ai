@@ -77,8 +77,10 @@ export const ResultCard: React.FC<ResultCardProps> = ({ historyResult }) => {
   const activeProfile = brandVoiceProfiles.find((p) => p.id === activeBrandVoiceId);
 
   useEffect(() => {
-    if (result?.id) setActiveTab('content');
-  }, [result?.id]);
+    if (result) {
+      setActiveTab('content');
+    }
+  }, [result?.id, result?.postText]);
 
   const handleOpenCreativeStudio = async () => {
     if (!user || !result?.postText) return;

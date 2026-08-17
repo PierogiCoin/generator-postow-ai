@@ -39,7 +39,11 @@ export async function middleware(request: NextRequest) {
   }
 
   const path = request.nextUrl.pathname;
-  
+
+  if (path.startsWith('/api/cron/') || path.startsWith('/api/payments/webhook') || path.startsWith('/api/social/callback')) {
+    return NextResponse.next();
+  }
+
   // Determine which limiter to use
   let limiter = ratelimiters.general;
   if (path.startsWith('/api/generate-images') || path.startsWith('/api/generate-video')) {

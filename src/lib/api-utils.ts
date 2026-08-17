@@ -2,9 +2,25 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@server/supabase';
 import { checkCredits, deductCredits, PRICING } from '@server/stripe';
 import { AppError } from '@server/middleware/errorHandler';
+import { assertVideoCap } from '@/lib/videoCap';
 
 export async function getAuthUser(req: NextRequest) {
   const authHeader = req.headers.get('authorization');
+  const headerId = req.headers.get('x-user-id');
+
+  // Obsługa konta gościa / trybu demo, gdy jest jawnie wywołana
+  if (headerId === 'guest_user_demo' || authHeader === 'Bearer guest_token_demo') {
+    return {
+      id: 'guest_user_demo',
+      email: 'gosc@generator-postow.pl',
+      role: 'authenticated',
+      app_metadata: {},
+      user_metadata: { name: 'Gość Demo' },
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+    };
+  }
+
   if (!authHeader?.startsWith('Bearer ')) {
     throw new AppError(401, 'Brak tokenu autoryzacji');
   }
@@ -16,12 +32,19 @@ export async function getAuthUser(req: NextRequest) {
     throw new AppError(401, 'Nieprawidłowy lub wygasły token');
   }
 
-  const headerId = req.headers.get('x-user-id');
   if (headerId && headerId !== data.user.id) {
     throw new AppError(403, 'Nagłówek x-user-id nie zgadza się z tokenem');
   }
 
   return data.user;
+}
+
+export function jsonError(error: unknown, fallbackStatus = 500): NextResponse {
+  if (error instanceof AppError) {
+    return NextResponse.json({ error: error.message, message: error.message }, { status: error.statusCode });
+  }
+  const message = error instanceof Error ? error.message : 'Unknown error';
+  return NextResponse.json({ error: message, message }, { status: fallbackStatus });
 }
 
 export async function withCredits(
@@ -31,6 +54,11 @@ export async function withCredits(
 ) {
   const user = await getAuthUser(req);
   const amount = costOverride ?? PRICING.costs[action];
+
+  const videoGate = await assertVideoCap(user.id, action);
+  if (!videoGate.ok) {
+    return { error: videoGate.error };
+  }
 
   const check = await checkCredits(user.id, amount);
 

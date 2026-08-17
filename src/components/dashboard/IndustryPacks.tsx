@@ -43,10 +43,10 @@ const UserIndustriesManager: React.FC<{ userId: string; onChange: () => void }> 
   const label = formatIndustriesLabel(selected);
 
   return (
-    <div className="space-y-2.5" aria-label="Twoje branże">
+    <div className="flex flex-col gap-2.5" aria-label="Twoje branże">
       <p className="text-xs text-slate-400">
         {label
-          ? <>Aktywne branże: <span className="font-semibold text-emerald-400">{label}</span>. Kliknij, żeby zmienić.</>
+          ? <>Aktywne branże: <span className="font-semibold" style={{ color: 'var(--hero-accent)' }}>{label}</span>. Kliknij, żeby zmienić.</>
           : 'Zaznacz branże — treści i pomysły dopasują się do Twojego konta.'}
       </p>
       <div className="flex flex-wrap gap-2">
@@ -60,10 +60,10 @@ const UserIndustriesManager: React.FC<{ userId: string; onChange: () => void }> 
               disabled={busy}
               onClick={() => void handleToggle(pack.id)}
               aria-pressed={active}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-all duration-200 disabled:opacity-50 ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-colors disabled:opacity-50 ${
                 active
-                  ? 'border-emerald-500/50 text-emerald-400 bg-emerald-500/10 shadow-[0_0_12px_rgba(16,185,129,0.12)]'
-                  : 'border-white/10 text-slate-400 bg-white/5 hover:border-emerald-500/30 hover:text-emerald-400'
+                  ? 'text-[var(--hero-accent)] bg-[var(--hero-accent-soft)] border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)]'
+                  : 'border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 bg-white/50 dark:bg-white/[0.03] hover:border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)] hover:text-[var(--hero-accent)]'
               }`}
             >
               {LucideIcon
@@ -72,7 +72,7 @@ const UserIndustriesManager: React.FC<{ userId: string; onChange: () => void }> 
               }
               {pack.name}
               {active
-                ? <span className="w-3.5 h-3.5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[9px] font-black">✓</span>
+                ? <span className="size-3.5 text-[9px] font-black flex items-center justify-center" style={{ color: 'var(--hero-accent)' }}>✓</span>
                 : <Plus className="w-3 h-3 opacity-50" aria-hidden />
               }
             </button>
@@ -123,24 +123,22 @@ export const IndustryPacks: React.FC<{ niche: string; userId?: string | null }> 
   };
 
   return (
-    <section className="space-y-4" aria-label="Dla Twojej branży">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Dla Twojej branży
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {matched
-              ? <>Gotowe formaty i pomysły dla: <span className="font-semibold" style={{ color: 'var(--hero-accent)' }}>{matched.subNicheLabel ? `${matched.name} · ${matched.subNicheLabel}` : matched.name}</span></>
-              : 'Wybierz starter pack branżowy — temat, platforma i ton wypełnią się same.'}
-          </p>
-        </div>
+    <section className="flex flex-col gap-4" aria-label="Dla Twojej branży">
+      <div>
+        <p className="dash-kicker mb-1.5">Branże</p>
+        <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Dla Twojej branży
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          {matched
+            ? <>Gotowe formaty i pomysły dla: <span className="font-semibold" style={{ color: 'var(--hero-accent)' }}>{matched.subNicheLabel ? `${matched.name} · ${matched.subNicheLabel}` : matched.name}</span></>
+            : 'Wybierz starter pack branżowy — temat, platforma i ton wypełnią się same.'}
+        </p>
       </div>
 
       {userId && <UserIndustriesManager userId={userId} onChange={() => setNicheTick(n => n + 1)} />}
 
-      {/* Bento Grid — intrinsic auto-fit */}
-      <div className="grid-auto-fit-md">
+      <div key={nicheTick} className="grid-auto-fit-md">
         {packs.slice(0, 8).map((pack) => {
           const isPrimary = matched?.id === pack.id;
           const LucideIcon = PACK_LUCIDE_ICONS[pack.id];
@@ -149,24 +147,27 @@ export const IndustryPacks: React.FC<{ niche: string; userId?: string | null }> 
               key={pack.id}
               type="button"
               onClick={() => openPack(pack)}
-              className={`text-left p-5 rounded-3xl border transition-all duration-300 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] group ${
+              className={`text-left p-5 border transition-colors group ${
                 isPrimary
-                  ? 'border-emerald-500/50 bg-gradient-to-br from-emerald-500/[0.12] to-emerald-500/[0.04] backdrop-blur-xl ring-1 ring-emerald-500/50 shadow-[0_0_20px_rgba(16,185,129,0.15)]'
-                  : 'border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] backdrop-blur-xl hover:scale-[1.02] hover:border-emerald-500/30'
+                  ? 'border-[color-mix(in_srgb,var(--hero-accent)_45%,transparent)] bg-[var(--hero-accent-soft)]'
+                  : 'border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70 hover:border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)]'
               }`}
             >
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+              <div
+                className="size-9 border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-white/5 flex items-center justify-center mb-4"
+                style={{ color: 'var(--hero-accent)' }}
+              >
                 {LucideIcon
-                  ? <LucideIcon className="w-5 h-5" aria-hidden />
-                  : <span aria-hidden className="text-lg">{pack.icon}</span>
+                  ? <LucideIcon className="size-4" aria-hidden />
+                  : <span aria-hidden className="text-sm">{pack.icon}</span>
                 }
               </div>
-              <h3 className="text-sm font-bold text-white tracking-tight">{pack.name}</h3>
-              <p className="mt-1.5 text-[11px] text-slate-400 leading-relaxed line-clamp-2">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">{pack.name}</h3>
+              <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">
                 {pack.description}
               </p>
-              <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 hover:text-emerald-300 transition-colors">
-                Generuj posty <ArrowRight className="w-3 h-3" aria-hidden />
+              <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold" style={{ color: 'var(--hero-accent)' }}>
+                Generuj posty <ArrowRight className="size-3" aria-hidden />
               </span>
             </button>
           );
@@ -175,9 +176,7 @@ export const IndustryPacks: React.FC<{ niche: string; userId?: string | null }> 
 
       {gastroSubs.length > 0 && (
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 mb-2">
-            Typ lokalu
-          </p>
+          <p className="dash-kicker mb-2">Typ lokalu</p>
           <div className="flex flex-wrap gap-2">
             {gastroSubs.map((sub) => {
               const selected = activeSub?.id === sub.id;
@@ -198,10 +197,10 @@ export const IndustryPacks: React.FC<{ niche: string; userId?: string | null }> 
                       setUserNiche(matched.name, userId);
                     }
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-all duration-200 ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-colors ${
                     selected
-                      ? 'border-emerald-500/50 text-emerald-400 bg-emerald-500/10'
-                      : 'border-white/10 text-slate-400 bg-white/5 hover:border-emerald-500/30 hover:text-emerald-400'
+                      ? 'text-[var(--hero-accent)] bg-[var(--hero-accent-soft)] border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)]'
+                      : 'border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 bg-white/50 dark:bg-white/[0.03] hover:border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)]'
                   }`}
                 >
                   <span aria-hidden className="text-xs">{sub.icon}</span>
@@ -215,7 +214,7 @@ export const IndustryPacks: React.FC<{ niche: string; userId?: string | null }> 
 
       {/* Szybkie pomysły — klikalne pill buttons */}
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 mb-3">
+        <p className="dash-kicker mb-3">
           Szybkie pomysły{activeSub ? ` · ${activeSub.label}` : ''}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -224,7 +223,7 @@ export const IndustryPacks: React.FC<{ niche: string; userId?: string | null }> 
               key={idea}
               type="button"
               onClick={() => openPack(activePack, idea)}
-              className="px-3.5 py-1.5 text-xs font-medium rounded-full border border-white/10 bg-white/5 text-slate-300 hover:border-emerald-500/30 hover:text-emerald-400 hover:bg-emerald-500/5 transition-all duration-200"
+              className="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70 text-slate-600 dark:text-slate-300 hover:border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)] hover:text-[var(--hero-accent)] transition-colors"
             >
               {idea.length > 56 ? `${idea.slice(0, 54)}…` : idea}
             </button>

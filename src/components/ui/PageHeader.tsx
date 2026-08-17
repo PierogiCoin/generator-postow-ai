@@ -19,7 +19,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   className = '',
 }) => (
   <header className={`flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 ${className}`}>
-    <div className="min-w-0 space-y-2">
+    <div className="min-w-0 flex flex-col gap-2">
       {eyebrow ? (
         <p
           className="text-[11px] font-semibold uppercase tracking-[0.18em]"
@@ -45,12 +45,19 @@ interface SurfaceProps {
   children: React.ReactNode;
   className?: string;
   as?: 'div' | 'section' | 'aside';
+  accent?: boolean;
 }
 
 /** Lekka powierzchnia sekcji — bez glass/neon/kart z glow. */
-export const Surface: React.FC<SurfaceProps> = ({ children, className = '', as: Tag = 'div' }) => (
+export const Surface: React.FC<SurfaceProps> = ({
+  children,
+  className = '',
+  as: Tag = 'div',
+  accent = false,
+}) => (
   <Tag
     className={`border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70 ${className}`}
+    style={accent ? { boxShadow: 'inset 3px 0 0 0 var(--hero-accent)' } : undefined}
   >
     {children}
   </Tag>

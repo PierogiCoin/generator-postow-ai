@@ -10,7 +10,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { PricingModal } from './PricingModal';
-import { getPlanByUserPlan, SUBSCRIPTION_PLANS } from '@/config/subscriptionPlans';
+import { creditPoolForUser, getPlanByUserPlan, SUBSCRIPTION_PLANS } from '@/config/subscriptionPlans';
 import { UserPlan } from '../types';
 import { emailService } from '../services/emailService';
 import { Zap, Lock, TrendingUp, Sparkles, X } from 'lucide-react';
@@ -112,7 +112,11 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
   useEffect(() => {
     if (dismissed) return;
     const planConfig = getPlanByUserPlan((user?.plan as UserPlan) || UserPlan.Free);
-    const credits = user?.credits ?? planConfig.credits;
+    const credits = user?.credits ?? creditPoolForUser(
+      (user?.plan as UserPlan) || UserPlan.Free,
+      user?.dealSource,
+      user?.dealTier
+    );
 
     if (type === 'low-credits' && credits > 0) {
       emailService.triggerLowCredits(credits, planConfig.namePl);
@@ -129,12 +133,15 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
   if (dismissed) return null;
 
   // Znajdź sugerowany plan (następny wyższy niż obecny)
-  const currentPlanIndex = SUBSCRIPTION_PLANS.findIndex(
+  const checkoutPlans = SUBSCRIPTION_PLANS.filter(
+    (p) => p.id !== UserPlan.Lifetime && !p.contactSalesOnly
+  );
+  const currentPlanIndex = checkoutPlans.findIndex(
     (p) => p.id === ((user?.plan as UserPlan) || UserPlan.Free)
   );
   const suggestedPlan = requiredPlan
     ? getPlanByUserPlan(requiredPlan)
-    : SUBSCRIPTION_PLANS[Math.min(currentPlanIndex + 1, SUBSCRIPTION_PLANS.length - 1)];
+    : checkoutPlans[Math.min(Math.max(currentPlanIndex + 1, 0), checkoutPlans.length - 1)];
 
   const containerClass = asToast
     ? `fixed bottom-4 right-4 z-50 max-w-sm rounded-2xl border-2 shadow-2xl p-5 ${styles.container} animate-slide-in`
@@ -219,9 +226,13 @@ export function useCreditGuard(): {
   const { user } = useAuth();
   const [promptType, setPromptType] = useState<PromptType | null>(null);
 
-  const planConfig = getPlanByUserPlan((user?.plan as UserPlan) || UserPlan.Free);
-  const credits = user?.credits ?? planConfig.credits;
-  const threshold = Math.max(20, planConfig.credits * 0.2);
+  const pool = creditPoolForUser(
+    (user?.plan as UserPlan) || UserPlan.Free,
+    user?.dealSource,
+    user?.dealTier
+  );
+  const credits = user?.credits ?? pool;
+  const threshold = Math.max(20, pool * 0.2);
 
   const checkCredits = (): 'ok' | 'low' | 'exhausted' => {
     if (credits <= 0) {

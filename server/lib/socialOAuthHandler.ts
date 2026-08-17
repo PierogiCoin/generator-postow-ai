@@ -17,7 +17,7 @@ import {
   youtubeConfig,
   threadsConfig,
 } from '../config/social';
-import { consumeTwitterOAuthContext } from '../lib/twitterOAuthStore';
+import { loadTwitterOAuthContext } from '../lib/twitterOAuthStore';
 import { verifyOAuthState } from '../lib/oauthState';
 import { resolveFrontendUrl, resolveOAuthCallbackUrl } from '../lib/publicUrl';
 
@@ -258,17 +258,23 @@ export async function processSocialOAuthCallback(
   }
 }
 
-export function consumeTwitterOAuthForCallback(oauthToken: string) {
-  return consumeTwitterOAuthContext(oauthToken);
+export async function consumeTwitterOAuthForCallback(oauthToken: string) {
+  return loadTwitterOAuthContext(oauthToken);
+}
+
+export function oauthSuccessRedirect(platform: string): string {
+  return `${resolveFrontendUrl()}/dashboard?socialSuccess=true&platform=${encodeURIComponent(platform)}`;
+}
+
+export function oauthErrorRedirect(platform: string, message: string): string {
+  logger.error(`Social callback error (${platform}):`, message);
+  return `${resolveFrontendUrl()}/dashboard?socialError=${encodeURIComponent(message)}`;
 }
 
 export function redirectAfterOAuthSuccess(res: import('express').Response, platform: string) {
-  const frontendUrl = resolveFrontendUrl();
-  res.redirect(`${frontendUrl}/dashboard?socialSuccess=true&platform=${platform}`);
+  res.redirect(oauthSuccessRedirect(platform));
 }
 
 export function redirectAfterOAuthError(res: import('express').Response, platform: string, message: string) {
-  logger.error(`Social callback error (${platform}):`, message);
-  const frontendUrl = resolveFrontendUrl();
-  res.redirect(`${frontendUrl}/dashboard?socialError=${encodeURIComponent(message)}`);
+  res.redirect(oauthErrorRedirect(platform, message));
 }

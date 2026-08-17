@@ -1,9 +1,9 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { createClient } from '@supabase/supabase-js';
 import LumaAI from 'lumaai';
 import Replicate from 'replicate';
 import { initCostTracker, costTracker } from '../costTracking';
 import { loadEnv } from '../config/env';
+import { supabase } from '../supabase';
 
 const env = loadEnv();
 
@@ -15,7 +15,7 @@ export const replicate = env.REPLICATE_API_TOKEN
   ? new Replicate({ auth: env.REPLICATE_API_TOKEN })
   : null;
 
-export const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY);
+export { supabase };
 
 initCostTracker(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY);
 

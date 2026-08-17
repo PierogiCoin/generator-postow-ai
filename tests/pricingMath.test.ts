@@ -64,7 +64,11 @@ describe('pricingMath — strategia sprzedaży', () => {
   it('PLN jest spójne z tabelą charm', () => {
     expect(SUBSCRIPTION_PRICING.creator.priceUsd).toBe(19);
     expect(SUBSCRIPTION_PRICING.creator.pricePln).toBe(79);
-    expect(SUBSCRIPTION_PRICING.free.credits).toBe(150);
+    expect(SUBSCRIPTION_PRICING.free.credits).toBe(100);
+    expect(SUBSCRIPTION_PRICING.creator.credits).toBe(800);
+    expect(SUBSCRIPTION_PRICING.pro.credits).toBe(2200);
+    expect(SUBSCRIPTION_PRICING.lifetime.pricePln).toBe(999);
+    expect(SUBSCRIPTION_PRICING.lifetime.credits).toBe(1200);
     expect(SUBSCRIPTION_PRICING.pro.pricePln).toBe(199);
     expect(SUBSCRIPTION_PRICING.business.pricePln).toBe(399);
     expect(SUBSCRIPTION_PRICING.agency.pricePln).toBe(999);
@@ -76,6 +80,17 @@ describe('pricingMath — strategia sprzedaży', () => {
     const expected = savingsVsRetailPercent(medium.priceUsd, medium.credits);
     expect(creditPackBadge(medium)).toBe(`−${expected}%`);
     expect(expected).toBeGreaterThan(0);
+  });
+
+  it('Creator i Pro mają lepszy $/kredyt niż pakiet mały', () => {
+    const retail = RETAIL_CREDIT_USD;
+    const creator = pricePerCreditUsd(
+      SUBSCRIPTION_PRICING.creator.priceUsd,
+      SUBSCRIPTION_PRICING.creator.credits
+    );
+    const pro = pricePerCreditUsd(SUBSCRIPTION_PRICING.pro.priceUsd, SUBSCRIPTION_PRICING.pro.credits);
+    expect(creator).toBeLessThan(retail);
+    expect(pro).toBeLessThan(creator);
   });
 
   it('retail credit anchor jest z pakietu small', () => {

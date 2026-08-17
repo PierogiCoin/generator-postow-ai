@@ -1,19 +1,19 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import type { VercelRequest } from '@vercel/node';
+import { describe, it, expect, afterEach } from 'vitest';
 import {
   buildTargetUrl,
   buildForwardHeaders,
   buildRequestBody,
-} from '../api/_lib/proxy';
+  type MinimalRequest,
+} from '../src/lib/proxyUtils';
 
-function mockRequest(overrides: Partial<VercelRequest> = {}): VercelRequest {
+function mockRequest(overrides: Partial<MinimalRequest> = {}): MinimalRequest {
   return {
     method: 'POST',
     url: '/api/generate-content',
     headers: { 'content-type': 'application/json', host: 'app.vercel.app' },
     body: { prompt: 'test' },
     ...overrides,
-  } as VercelRequest;
+  };
 }
 
 describe('buildTargetUrl', () => {
@@ -63,14 +63,12 @@ describe('buildForwardHeaders', () => {
 
 describe('buildRequestBody', () => {
   it('zwraca undefined dla GET', () => {
-    expect(buildRequestBody(mockRequest({ method: 'GET', body: undefined }))).toBeUndefined();
+    expect(buildRequestBody(mockRequest({ method: 'GET', body: { a: 1 } }))).toBeUndefined();
   });
 
-  it('serializuje obiekt body do JSON', () => {
-    expect(buildRequestBody(mockRequest({ body: { foo: 'bar' } }))).toBe('{"foo":"bar"}');
-  });
-
-  it('zwraca string body bez zmian', () => {
-    expect(buildRequestBody(mockRequest({ body: '{"raw":true}' }))).toBe('{"raw":true}');
+  it('serializuje obiekt do JSON dla POST', () => {
+    expect(buildRequestBody(mockRequest({ method: 'POST', body: { prompt: 'hi' } }))).toBe(
+      JSON.stringify({ prompt: 'hi' })
+    );
   });
 });

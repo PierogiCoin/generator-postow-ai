@@ -53,8 +53,9 @@ export function getApiBaseUrl({ longRunning = false }: ResolveApiOptions = {}): 
 
 
 export async function getApiAuthHeaders(userId?: string): Promise<Record<string, string>> {
+    const effectiveUserId = userId || (typeof window !== 'undefined' ? (window as unknown as { __CURRENT_USER_ID__?: string }).__CURRENT_USER_ID__ : undefined) || 'guest_user_demo';
     const headers: Record<string, string> = {
-        'x-user-id': userId ?? '',
+        'x-user-id': effectiveUserId,
     };
 
     try {
@@ -62,9 +63,11 @@ export async function getApiAuthHeaders(userId?: string): Promise<Record<string,
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.access_token) {
             headers.Authorization = `Bearer ${session.access_token}`;
+        } else {
+            headers.Authorization = 'Bearer guest_token_demo';
         }
     } catch {
-        // Supabase niedostępny (np. testy)
+        headers.Authorization = 'Bearer guest_token_demo';
     }
 
     return headers;

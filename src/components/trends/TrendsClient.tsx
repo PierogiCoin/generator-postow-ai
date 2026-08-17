@@ -184,36 +184,37 @@ function TrendsContent() {
   };
 
   return (
-    <div className="page-shell-narrow">
+    <div className="page-shell-narrow space-y-6 animate-fade-in">
       <PageHeader
-        eyebrow="Research"
+        eyebrow="Research & Viral Intelligence"
         title="Centrum Trendów AI"
-        subtitle="Odkryj gorące tematy w swojej branży i twórz treści, które rezonują z publicznością."
+        subtitle="Wykrywaj rosnące tematy, pytania odbiorców i wirusowe kąty narracyjne w swojej branży — zanim podchwyci je konkurencja."
       />
 
-      <div className="p-6 border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70 rounded-2xl">
-        <label htmlFor="niche-input" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-          Wprowadź swoją branżę, niszę lub główny temat
+      {/* Main Search Panel */}
+      <div className="p-6 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-[#080d0b]/95 shadow-xl shadow-slate-900/5 backdrop-blur-xl space-y-4">
+        <label htmlFor="niche-input" className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Wpisz swoją branżę, produkt lub niszę
         </label>
-        <div className="flex flex-col sm:flex-row gap-3">
+        
+        <div className="flex flex-col sm:flex-row gap-2.5">
           <input
             type="text"
             id="niche-input"
             value={niche || ''}
             onChange={(e) => setNiche(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="np. zrównoważona moda, kawa speciality, marketing B2B"
-            className="flex-grow w-full bg-white dark:bg-[#071018] border border-slate-300 dark:border-white/15 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--hero-accent)]/40 focus:border-[var(--hero-accent)] transition"
+            placeholder="np. Trener personalny, Kawiarnia speciality, E-commerce moda, Prawo dla firm"
+            className="flex-grow w-full bg-slate-50 dark:bg-black/40 border border-slate-200/80 dark:border-white/10 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[var(--hero-accent)] transition-all"
           />
           <button
             onClick={handleDiscover}
             disabled={isLoading || !niche?.trim()}
-            className="flex items-center justify-center gap-2 text-white font-semibold py-3 px-6 rounded-lg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            style={{ backgroundColor: 'var(--hero-accent)' }}
+            className="flex items-center justify-center gap-2 text-white font-extrabold py-3 px-7 rounded-xl bg-[var(--hero-accent)] hover:brightness-110 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-emerald-500/20 transition-all text-sm shrink-0"
           >
             {isLoading ? (
               <>
-                <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path
                     className="opacity-75"
@@ -221,27 +222,62 @@ function TrendsContent() {
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   />
                 </svg>
-                Analizowanie...
+                <span>Analizowanie rynku...</span>
               </>
             ) : (
               <>
-                <SparklesIcon className="w-5 h-5" />
-                Odkryj trendy
+                <SparklesIcon className="w-4 h-4" />
+                <span>Odkryj Trendy</span>
               </>
             )}
           </button>
         </div>
+
+        {/* Quick Industry Pills */}
+        <div className="pt-2 flex items-center gap-2 overflow-x-auto text-xs">
+          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0">Popularne nisze:</span>
+          {[
+            'Fitness & Zdrowie',
+            'Gastronomia & Restauracje',
+            'B2B & Marketing',
+            'Nieruchomości',
+            'E-commerce & Moda',
+            'Finanse & Inwestycje',
+          ].map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => {
+                setNiche(item);
+                if (user) {
+                  setIsLoading(true);
+                  setError(null);
+                  setTrends([]);
+                  setUserNiche(item, user.id);
+                  void discoverTrends(item, user.id)
+                    .then((res) => setTrends(res))
+                    .catch((err) => setError({ message: err instanceof Error ? err.message : 'Błąd', type: 'api' }))
+                    .finally(() => setIsLoading(false));
+                }
+              }}
+              className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-slate-600 dark:text-slate-300 hover:text-[var(--hero-accent)] hover:border-[var(--hero-accent)]/40 transition-all shrink-0 font-medium"
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && (
-        <div className="p-4 border border-red-500/30 bg-red-500/5 text-red-600 dark:text-red-400 text-sm rounded-lg">
+        <div className="p-4 border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-bold rounded-xl">
           {error.message}
         </div>
       )}
 
-      <div className="grid-auto-fit-lg">
+      {/* Results Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {trends.map((trend) => (
-          <div key={trend.topic} className="content-auto-card min-w-0">
+          <div key={trend.topic} className="min-w-0">
             <TrendCard
               trend={trend}
               onGenerate={() => onGenerateFromTrend(trend.topic, trend.hashtags || [])}

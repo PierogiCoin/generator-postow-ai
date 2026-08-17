@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { Header } from '@/components/Header';
+import { DashboardSidebar } from '@/components/DashboardSidebar';
 import { AppVersionBanner } from '@/components/AppVersionBanner';
 import { GlobalModals } from '@/components/GlobalModals';
 import { useAuth } from '@/contexts/AuthContext';
@@ -52,6 +53,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <AppVersionBanner />
       {creditGuard.prompt}
 
+      {user && <DashboardSidebar />}
+
       <Header
         onUpgradeClick={() => setIsPricingModalOpen(true)}
         onLoginClick={() => setAuthModal('login')}
@@ -81,7 +84,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         </div>
       )}
 
-      <main className="flex-grow mx-auto w-full max-w-7xl p-4 lg:p-8 pt-20 pb-20 sm:pb-4">
+      <main className="flex-grow mx-auto w-full max-w-7xl p-4 lg:p-8 pt-20 pb-20 sm:pb-4 lg:pl-[18rem]">
         {children}
       </main>
 

@@ -11,6 +11,7 @@ import {
     Platform,
     GenerationType,
     ContentInventoryReview,
+    Trend,
 } from '../types';
 import { gatherStrategicIntelligenceContext } from './strategicIntelligenceContext';
 import {
@@ -64,22 +65,32 @@ export const analyzeSEO = async (text: string, userId: string): Promise<SEOAnaly
     }
 };
 
+import { getAppLanguageCode, getAiLanguageLabel } from '../utils/aiLanguage';
+
 export const predictPerformance = async (result: GenerationResult, formData: FormData, userId: string): Promise<PerformancePrediction | null> => {
     try {
+        const appLangLabel = getAiLanguageLabel(getAppLanguageCode());
+        const postLangLabel = getAiLanguageLabel(formData.contentLanguage);
+
         const prediction = await generateJson<PerformancePrediction>({
             model: "gemini-flash-latest",
-            contents: `You are a social media data analyst. Analyze this draft post for ${formData.platform}:
+            contents: `Jesteś ekspertem analityki social media i viral contentu.
+            Treść posta została przygotowana w języku: ${postLangLabel} dla platformy: ${formData.platform}.
+            Oto treść posta:
             "${result.postText}"
             
-            Predict performance metrics (0-100) based on typical benchmark for ${formData.platform} and target audience: ${formData.audience}.
+            Twoim zadaniem jest ocena potencjału posta.
+            WAŻNA ZASADA JĘZYKOWA:
+            - Raport, wszystkie wskazówki ("tips"), spostrzeżenia ("insights") oraz etykiety MUSZĄ BYĆ NAPISANE W JĘZYKU INTERFEJSU UŻYTKOWNIKA: ${appLangLabel}.
+            - Jeśli post zawiera np. czeskie hasła, objaśnij i oceń je po ${appLangLabel}.
             
-            Return exactly as JSON:
+            Zwróć dokładnie taki JSON:
             {
-              "reach": { "score": 0-100, "label": "Low|Medium|High" },
-              "engagement": { "score": 0-100, "label": "Low|Medium|High" },
-              "virality": { "score": 0-100, "label": "Low|Medium|High" },
-              "tips": [{ "text": "Detailed tip...", "impact": "High|Medium|Low" }],
-              "insights": [{ "id": "uuid", "text": "Strategic insight...", "type": "positive|suggestion|observation" }]
+              "reach": { "score": 0-100, "label": "Niski|Średni|Wysoki / Low|Medium|High" },
+              "engagement": { "score": 0-100, "label": "Niski|Średni|Wysoki / Low|Medium|High" },
+              "virality": { "score": 0-100, "label": "Niski|Średni|Wysoki / Low|Medium|High" },
+              "tips": [{ "text": "Konkretna wskazówka w języku interfejsu...", "impact": "High|Medium|Low" }],
+              "insights": [{ "id": "uuid", "text": "Strategiczne spostrzeżenie w języku interfejsu...", "type": "positive|suggestion|observation" }]
             }`,
         }, userId);
         return prediction;
@@ -109,12 +120,27 @@ export const getStrategicContentIdeas = async (
     }
 };
 
-export const discoverTrends = async (niche: string, userId?: string): Promise<any[]> => {
+export const discoverTrends = async (niche: string, userId?: string): Promise<Trend[]> => {
     try {
-        return await generateJson<any[]>({
+        const appLangLabel = getAiLanguageLabel(getAppLanguageCode());
+        return await generateJson<Trend[]>({
             model: "gemini-flash-latest",
-            contents: `Based on your knowledge of social media patterns, suggest trending topics, hashtags, and content formats relevant to the ${niche} niche. Note: these are AI-generated suggestions based on training data, not live trends.
-            Return a list of objects with: name, trendCategory, popularity (1-100), and reason for entry.`,
+            contents: `Jesteś zaawansowanym analitykiem trendów social media (TikTok, Instagram Reels, LinkedIn, X, YouTube Shorts).
+            Przeanalizuj niszę/branżę: "${niche}".
+            
+            Odkryj 4 NAJNOWSZE, GORĄCE, WZRASTAJĄCE TEMATY (TRENDY) dla tej niszy, które mają najwyższy potencjał viralowy i budują zaangażowanie.
+            
+            Dla każdego trendu przygotuj:
+            - id: unikalny slug (np. trend-1)
+            - topic: chwytliwy, precyzyjny tytuł trendu (np. "Mikro-nawyki zamiast wielkich rewolucji")
+            - summary: 2-3 zdania dlaczego ten temat teraz eksploduje i jak go wykorzystać marketingowo
+            - hashtags: 4-6 kluczowych, wznoszących się hashtagów (bez znaku # w stringu)
+            - questions: 3 realne, nurtujące pytania, które Twoi odbiorcy wpisują w Google / pytają w komentarzach
+            - quotes: 2 mocne tezy / kontrowersyjne kąty ("quotes"), które zatrzymują scrollowanie (Hook)
+            
+            JĘZYK: Wszystkie teksty MUSZĄ BYĆ W JĘZYKU: ${appLangLabel}.
+            
+            Zwróć jako tablicę JSON 4 obiektów typu Trend.`,
         }, userId);
     } catch {
         return [];

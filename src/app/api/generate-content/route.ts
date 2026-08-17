@@ -4,6 +4,11 @@ import { runTextGeneration, modelsWithFallback } from '@server/routes/generation
 import { mapModel } from '@server/lib/mapModel';
 import { isGeminiQuotaError, geminiErrorMessage } from '@server/lib/geminiErrors';
 import { startGenerationTrace } from '@server/lib/langfuse';
+import {
+  getCachedPromptResult,
+  setCachedPromptResult,
+  isCacheBypassRequested,
+} from '@/lib/promptCache';
 import logger from '@server/logger';
 
 export async function POST(req: NextRequest) {
@@ -24,6 +29,39 @@ export async function POST(req: NextRequest) {
       ...(systemInstruction && !config?.systemInstruction ? { systemInstruction } : {}),
     };
 
+    const cacheParams = {
+      model: primaryModel,
+      contents,
+      systemInstruction: mergedConfig.systemInstruction,
+      config: mergedConfig,
+      userId: user.id,
+      scope: 'user' as const,
+    };
+
+    const bypassCache = isCacheBypassRequested(req.headers, body);
+
+    if (!bypassCache) {
+      const cached = await getCachedPromptResult(cacheParams);
+      if (cached) {
+        const remaining = await deduct(req.nextUrl.pathname, req.method);
+        return NextResponse.json(
+          {
+            text: cached.text,
+            ...(cached.candidates ? { candidates: cached.candidates } : {}),
+            ...(cached.usageMetadata ? { usageMetadata: cached.usageMetadata } : {}),
+            creditsRemaining: remaining,
+            cached: true,
+          },
+          {
+            headers: {
+              'X-Credits-Remaining': String(remaining),
+              'X-Cache': 'HIT',
+            },
+          }
+        );
+      }
+    }
+
     const trace = startGenerationTrace({
       name: 'generate-content',
       userId: user.id,
@@ -42,6 +80,9 @@ export async function POST(req: NextRequest) {
         }
         trace.end({ output: result.text, model: modelName });
         
+        // Cache result for future identical prompts
+        void setCachedPromptResult(cacheParams, result);
+
         const remaining = await deduct(req.nextUrl.pathname, req.method);
         
         return NextResponse.json({
@@ -49,9 +90,11 @@ export async function POST(req: NextRequest) {
           ...(result.candidates ? { candidates: result.candidates } : {}),
           ...(result.usageMetadata ? { usageMetadata: result.usageMetadata } : {}),
           creditsRemaining: remaining,
+          cached: false,
         }, {
           headers: {
-            'X-Credits-Remaining': String(remaining)
+            'X-Credits-Remaining': String(remaining),
+            'X-Cache': 'MISS',
           }
         });
       } catch (error) {

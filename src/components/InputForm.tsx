@@ -283,7 +283,18 @@ export const InputForm: React.FC<InputFormProps> = ({
             autoPublishSection={autoPublishSection}
           />
         ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          onKeyDown={(e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+              if (!isLoading && formData?.topic?.trim()) {
+                e.preventDefault();
+                handleSubmit(e as unknown as React.FormEvent);
+              }
+            }
+          }}
+          className="space-y-5"
+        >
           {/* 1. Temat — najważniejsze pole */}
           <InputFormSection
             step={1}
@@ -610,7 +621,14 @@ export const InputForm: React.FC<InputFormProps> = ({
                   )}
                   className="min-h-[52px] sm:min-h-[56px] text-base font-bold touch-manipulation shadow-md"
                 >
-                  {isLoading ? t('common.generating') : t('common.generate')}
+                  <span className="flex items-center justify-center gap-2">
+                    <span>{isLoading ? t('common.generating') : t('common.generate')}</span>
+                    {!isLoading && (
+                      <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[11px] font-mono bg-white/20 dark:bg-black/20 text-white rounded border border-white/25">
+                        ⌘↵
+                      </kbd>
+                    )}
+                  </span>
                 </ModernButton>
               </div>
             </div>

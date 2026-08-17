@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { NavLink } from "@/lib/router-compat";
 import { usePathname } from 'next/navigation';
+import { NavLink } from "@/lib/router-compat";
 import { useTranslation } from 'react-i18next';
 import { SparklesIcon } from './icons/SparklesIcon';
 import { BrandMarkIcon } from './icons/BrandMarkIcon';
@@ -12,8 +12,8 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { UserPlan } from '../types';
 import { MenuIcon } from './icons/MenuIcon';
 import { XMarkIcon } from './icons/XMarkIcon';
-import { ChevronDownIcon } from './icons/ChevronDownIcon';
 import { UserIcon } from './icons/UserIcon';
+import { SearchIcon } from './icons/SearchIcon';
 import { APP_NAV_ITEMS, CREATE_NAV_ITEMS, planMeetsWithDeal, type AppNavItem, type CreateNavItem } from '@/config/navConfig';
 
 interface HeaderProps {
@@ -29,27 +29,6 @@ type ResolvedNavItem = AppNavItem & {
     title: string;
 };
 
-const NavItem: React.FC<{ to: string; children: React.ReactNode; title?: string; disabled?: boolean }> = React.memo(({
-    to,
-    children,
-    title,
-    disabled,
-}) => (
-    <NavLink
-        to={to}
-        title={title}
-        end={to === '/dashboard'}
-        className={({ isActive }: { isActive: boolean }) =>
-            `relative flex items-center gap-2 px-3.5 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 ${
-                isActive
-                    ? 'bg-gradient-to-r from-[var(--hero-accent)] to-emerald-500 text-white shadow-md shadow-emerald-500/25 ring-1 ring-white/20'
-                    : 'text-slate-400 hover:text-white hover:bg-white/[0.07] border border-transparent'
-            } ${disabled ? 'opacity-35 cursor-not-allowed pointer-events-none' : ''}`
-        }
-    >
-        {children}
-    </NavLink>
-));
 
 const BottomNavItem: React.FC<{
     to: string;
@@ -87,7 +66,7 @@ const BottomNavBar: React.FC<{
 }) => {
     const { t } = useTranslation();
     const dashboard = items.find((i) => i.id === 'dashboard');
-    const calendar = items.find((i) => i.id === 'calendar');
+    const trends = items.find((i) => i.id === 'trends');
     const generator = items.find((i) => i.id === 'generator');
 
     return (
@@ -97,7 +76,7 @@ const BottomNavBar: React.FC<{
                 aria-label={t('header.nav.ariaLabel')}
             >
                 {dashboard && <BottomNavItem to={dashboard.to} icon={dashboard.icon} label={t(dashboard.labelKey)} />}
-                {calendar && <BottomNavItem to={calendar.to} icon={calendar.icon} label={t(calendar.labelKey)} />}
+                {trends && <BottomNavItem to={trends.to} icon={trends.icon} label={t(trends.labelKey)} />}
                 <div className="flex items-center justify-center -mt-6">
                     <button
                         type="button"
@@ -173,49 +152,64 @@ export const Header: React.FC<HeaderProps> = ({
     const pathname = usePathname();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isMobileCreateMenuOpen, setIsMobileCreateMenuOpen] = useState(false);
-    const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
-    const moreMenuRef = useRef<HTMLDivElement>(null);
+    const [isWorkspaceSearchOpen, setIsWorkspaceSearchOpen] = useState(false);
+    const [workspaceSearch, setWorkspaceSearch] = useState('');
+    const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
     const mobileMenuRef = useRef<HTMLDivElement>(null);
+    const workspaceSearchRef = useRef<HTMLInputElement>(null);
+    const searchResultRefs = useRef<Array<HTMLAnchorElement | null>>([]);
 
     const userPlan = user?.plan || UserPlan.Free;
     const dealTier = user?.dealTier ?? null;
+    const dealSource = user?.dealSource ?? null;
 
     const resolvedItems = useMemo<ResolvedNavItem[]>(() => {
         return APP_NAV_ITEMS.map((item) => {
-            const planLocked = item.minPlan ? !planMeetsWithDeal(userPlan, item.minPlan, dealTier) : false;
+            const planLocked = item.minPlan ? !planMeetsWithDeal(userPlan, item.minPlan, dealTier, dealSource) : false;
             const gatedLocked = item.gated ? !isCalendarEnabled : false;
             const disabled = planLocked || gatedLocked;
             const titleKey = disabled ? item.disabledTooltipKey : item.enabledTooltipKey;
             return { ...item, disabled, title: titleKey ? t(titleKey) : t(item.labelKey) };
         });
-    }, [isCalendarEnabled, userPlan, dealTier, t]);
+    }, [isCalendarEnabled, userPlan, dealTier, dealSource, t]);
 
     const primaryItems = useMemo(() => resolvedItems.filter((i) => i.section === 'main'), [resolvedItems]);
     const moreItems = useMemo(() => resolvedItems.filter((i) => i.section !== 'main'), [resolvedItems]);
-    const moreSections = useMemo(() => [
-        { key: 'strategy', labelKey: 'header.nav.sectionStrategy', items: moreItems.filter((i) => i.section === 'strategy') },
-        { key: 'tools', labelKey: 'header.nav.sectionTools', items: moreItems.filter((i) => i.section === 'tools') },
-    ], [moreItems]);
+    const currentItem = resolvedItems.find((item) => item.to === pathname);
+    const breadcrumbLabel = pathname === '/dashboard' ? 'Przegląd' : currentItem ? t(currentItem.labelKey) : 'Workspace';
+    const searchResults = useMemo(() => {
+        const query = workspaceSearch.trim().toLocaleLowerCase('pl-PL');
+        if (!query) return resolvedItems;
+        return resolvedItems.filter((item) => t(item.labelKey).toLocaleLowerCase('pl-PL').includes(query));
+    }, [resolvedItems, t, workspaceSearch]);
 
     useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
-                setIsMoreMenuOpen(false);
+        const handleKeyboard = (event: KeyboardEvent) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                setIsWorkspaceSearchOpen(true);
             }
-        };
-        const handleEscape = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                setIsMoreMenuOpen(false);
+            if (event.key === 'Escape') {
                 setIsMobileCreateMenuOpen(false);
+                setIsWorkspaceSearchOpen(false);
             }
         };
-        document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleEscape);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleEscape);
-        };
+        document.addEventListener('keydown', handleKeyboard);
+        return () => document.removeEventListener('keydown', handleKeyboard);
     }, []);
+
+    useEffect(() => {
+        if (isWorkspaceSearchOpen) {
+            workspaceSearchRef.current?.focus();
+            setActiveSearchIndex(-1);
+        }
+    }, [isWorkspaceSearchOpen]);
+
+    useEffect(() => {
+        if (activeSearchIndex >= 0) {
+            document.getElementById(`workspace-search-result-${activeSearchIndex}`)?.focus();
+        }
+    }, [activeSearchIndex]);
 
     useEffect(() => {
         if (isMobileMenuOpen && mobileMenuRef.current) {
@@ -253,7 +247,7 @@ export const Header: React.FC<HeaderProps> = ({
 
     return (
         <>
-            <header className="sticky top-0 z-[50] border-b border-white/10 bg-[#060b18]/85 backdrop-blur-2xl shadow-lg shadow-sky-500/5 transition-all duration-300">
+            <header className="sticky top-0 z-[50] border-b border-amber-400/15 bg-[#111110]/95 backdrop-blur-2xl shadow-lg shadow-amber-950/10 transition-all duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3 lg:gap-5 shrink-0">
                         <NavLink to={user ? "/dashboard" : "/"} className="flex items-center gap-2.5 group shrink-0" aria-label={t('header.homeAriaLabel')}>
@@ -271,85 +265,72 @@ export const Header: React.FC<HeaderProps> = ({
                     </div>
 
                     {user && (
-                        <nav
-                            className="hidden sm:flex items-center gap-1.5 p-1.5 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md shadow-inner"
-                            aria-label={t('header.nav.ariaLabel')}
-                        >
-                            {primaryItems.map(({ id, to, labelKey, icon: Icon, disabled, title }) => (
-                                <NavItem key={id} to={to} title={title} disabled={disabled}>
-                                    <Icon className="w-4 h-4 shrink-0 opacity-90" />
-                                    <span className="hidden lg:inline">{t(labelKey)}</span>
-                                </NavItem>
-                            ))}
-
-                            <div className="relative" ref={moreMenuRef}>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsMoreMenuOpen((v) => !v)}
-                                    aria-expanded={isMoreMenuOpen}
-                                    aria-haspopup="menu"
-                                    className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all border ${
-                                        isMoreMenuOpen || moreItems.some((i) => pathname?.startsWith(i.to))
-                                            ? 'bg-[var(--hero-accent-soft)] text-[var(--hero-accent)] border-[var(--hero-accent)]/35 shadow-sm'
-                                            : 'text-slate-400 hover:text-white hover:bg-white/[0.07] border-transparent'
-                                    }`}
-                                >
-                                    <span className="hidden lg:inline">{t('header.nav.more')}</span>
-                                    <MenuIcon className="w-4 h-4 lg:hidden" />
-                                    <ChevronDownIcon className={`w-3.5 h-3.5 transition-transform duration-200 ${isMoreMenuOpen ? 'rotate-180' : ''}`} />
-                                </button>
-                                {isMoreMenuOpen && (
-                                    <div
-                                        role="menu"
-                                        className="absolute top-full right-0 mt-3 w-[560px] rounded-3xl border border-white/15 bg-slate-950/95 dark:bg-[#071018]/95 backdrop-blur-2xl shadow-2xl z-50 p-6 animate-scale-in"
-                                    >
-                                        <div className="grid grid-cols-2 gap-5">
-                                            {moreSections.map(({ key, labelKey, items }) => (
-                                                <div key={key} className="space-y-2.5">
-                                                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 block px-2">
-                                                        {t(labelKey)}
-                                                    </span>
-                                                    {items.map(({ id, to, labelKey, icon: Icon, disabled, title }) => (
-                                                        <NavLink
-                                                            key={id}
-                                                            to={to}
-                                                            role="menuitem"
-                                                            title={disabled ? title : undefined}
-                                                            onClick={() => setIsMoreMenuOpen(false)}
-                                                            className={({ isActive }: { isActive: boolean }) =>
-                                                                `flex items-start gap-3 p-3 rounded-2xl transition-all ${
-                                                                    isActive
-                                                                        ? 'bg-[var(--hero-accent-soft)] text-emerald-400 font-bold border border-emerald-500/30'
-                                                                        : 'text-slate-200 hover:bg-white/[0.06] border border-transparent'
-                                                                } ${disabled ? 'opacity-35 pointer-events-none' : ''}`
-                                                            }
-                                                        >
-                                                            <div className="p-2 rounded-xl bg-white/5 text-[var(--hero-accent)] shrink-0 border border-white/10">
-                                                                <Icon className="w-4 h-4" />
-                                                            </div>
-                                                            <div>
-                                                                <div className="text-xs font-bold leading-none text-white">{t(labelKey)}</div>
-                                                                <div className="text-[11px] text-slate-400 mt-1 font-medium">{t(`header.nav.desc${id.charAt(0).toUpperCase() + id.slice(1)}`)}</div>
-                                                            </div>
-                                                        </NavLink>
-                                                    ))}
-                                                </div>
-                                            ))}
-                                        </div>
+                        <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 px-4 lg:flex">
+                            <div className="flex shrink-0 items-center gap-2 text-[11px] whitespace-nowrap">
+                                <span className="text-amber-200/60">Pulpit</span>
+                                <span className="text-amber-200/30">/</span>
+                                <strong className="font-medium text-amber-100">{breadcrumbLabel}</strong>
+                            </div>
+                            <span className="h-4 w-px shrink-0 bg-white/10" aria-hidden="true" />
+                            <div className="relative">
+                                <label className="header-workspace-search">
+                                    <SearchIcon className="h-3.5 w-3.5 shrink-0" />
+                                    <input
+                                        ref={workspaceSearchRef}
+                                        type="search"
+                                        aria-label="Szukaj w workspace"
+                                        placeholder="Szukaj w workspace"
+                                        value={workspaceSearch}
+                                        aria-controls="workspace-search-results"
+                                        aria-activedescendant={activeSearchIndex >= 0 ? `workspace-search-result-${activeSearchIndex}` : undefined}
+                                        onFocus={() => setIsWorkspaceSearchOpen(true)}
+                                        onChange={(event) => { setWorkspaceSearch(event.target.value); setActiveSearchIndex(-1); setIsWorkspaceSearchOpen(true); }}
+                                        onKeyDown={(event) => {
+                                            if (!isWorkspaceSearchOpen || searchResults.length === 0) return;
+                                            if (event.key === 'ArrowDown') {
+                                                event.preventDefault();
+                                                setActiveSearchIndex((index) => (index + 1) % searchResults.length);
+                                            } else if (event.key === 'ArrowUp') {
+                                                event.preventDefault();
+                                                setActiveSearchIndex((index) => (index <= 0 ? searchResults.length - 1 : index - 1));
+                                            } else if (event.key === 'Enter' && activeSearchIndex >= 0) {
+                                                event.preventDefault();
+                                                searchResultRefs.current[activeSearchIndex]?.click();
+                                            }
+                                        }}
+                                    />
+                                    <kbd>⌘K</kbd>
+                                </label>
+                                {isWorkspaceSearchOpen && (
+                                    <div id="workspace-search-results" className="header-search-results" role="listbox" aria-label="Wyniki wyszukiwania">
+                                        {searchResults.length > 0 ? searchResults.map((item, index) => (
+                                            <NavLink
+                                                key={item.id}
+                                                ref={(element) => { searchResultRefs.current[index] = element; }}
+                                                id={`workspace-search-result-${index}`}
+                                                to={item.to}
+                                                onClick={() => { setIsWorkspaceSearchOpen(false); setWorkspaceSearch(''); setActiveSearchIndex(-1); workspaceSearchRef.current?.focus(); }}
+                                                onKeyDown={(event: React.KeyboardEvent<HTMLAnchorElement>) => {
+                                                    if (event.key === 'ArrowDown') {
+                                                        event.preventDefault();
+                                                        setActiveSearchIndex((current) => (current + 1) % searchResults.length);
+                                                    } else if (event.key === 'ArrowUp') {
+                                                        event.preventDefault();
+                                                        setActiveSearchIndex((current) => (current <= 0 ? searchResults.length - 1 : current - 1));
+                                                    }
+                                                }}
+                                                className={`header-search-result ${activeSearchIndex === index ? 'is-active' : ''}`}
+                                                role="option"
+                                                aria-selected={activeSearchIndex === index}
+                                            >
+                                                <item.icon className="h-4 w-4" />
+                                                <span>{t(item.labelKey)}</span>
+                                            </NavLink>
+                                        )) : <span className="header-search-empty">Brak wyników</span>}
                                     </div>
                                 )}
                             </div>
-
-                            <div className="w-px h-6 bg-white/10 mx-1" aria-hidden />
-
-                            <NavLink
-                                to="/generator"
-                                className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all text-white bg-gradient-to-r from-[var(--hero-accent)] to-emerald-500 hover:brightness-110 hover:scale-105 active:scale-95 shadow-md shadow-emerald-500/25 shrink-0 whitespace-nowrap"
-                            >
-                                <SparklesIcon className="w-4 h-4 shrink-0 animate-pulse" />
-                                <span>{t('header.nav.create')}</span>
-                            </NavLink>
-                        </nav>
+                        </div>
                     )}
 
                     <div className="flex items-center gap-4">
@@ -364,7 +345,7 @@ export const Header: React.FC<HeaderProps> = ({
                                     <button
                                         type="button"
                                         onClick={onUpgradeClick}
-                                        className="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/50 hover:scale-105 active:scale-95 transition-all shadow-sm shadow-emerald-500/10 group"
+                                        className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/50 hover:scale-105 active:scale-95 transition-all shadow-sm shadow-emerald-500/10 group"
                                         title={t('header.creditsTooltip')}
                                     >
                                         <SparklesIcon className="w-4 h-4 text-emerald-400 animate-pulse group-hover:rotate-12 transition-transform" />

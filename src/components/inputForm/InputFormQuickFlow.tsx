@@ -121,8 +121,17 @@ export const InputFormQuickFlow: React.FC<InputFormQuickFlowProps> = ({
 
   const goBack = () => setStep((s) => Math.max(1, s - 1));
 
+  const handleFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      if (!isLoading && canGoStep2) {
+        e.preventDefault();
+        onSubmit(e as unknown as React.FormEvent);
+      }
+    }
+  };
+
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} onKeyDown={handleFormKeyDown} className="space-y-6">
       <nav aria-label={t('form.quick.stepsAria', 'Kroki formularza')} className="flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
         {STEPS.map((s, i) => {
           const active = step === s.id;
@@ -419,7 +428,14 @@ export const InputFormQuickFlow: React.FC<InputFormQuickFlowProps> = ({
                 icon={<SparklesIcon className="w-5 h-5" />}
                 className="shadow-md"
               >
-                {isLoading ? t('common.generating', 'Generowanie…') : t('common.generate', 'Generuj post')}
+                <span className="flex items-center justify-center gap-2">
+                  <span>{isLoading ? t('common.generating', 'Generowanie…') : t('common.generate', 'Generuj post')}</span>
+                  {!isLoading && (
+                    <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white/20 dark:bg-black/20 text-white rounded border border-white/25">
+                      ⌘↵
+                    </kbd>
+                  )}
+                </span>
               </ModernButton>
             </div>
           </div>

@@ -1,37 +1,38 @@
-// i18n.ts
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
-// Import translations directly as modules instead of fetching them
 import plTranslations from './locales/pl/translation.json';
 import enTranslations from './locales/en/translation.json';
 
-// This is an async IIFE that initializes i18n and its promise is exported as the default
-const initPromise = (async () => {
-    await i18n
-      .use(initReactI18next)
-      .use(LanguageDetector)
-      .init({
-        fallbackLng: 'pl',
-        resources: {
-          pl: { translation: plTranslations },
-          en: { translation: enTranslations }
-        },
-        defaultNS: 'translation',
-        interpolation: {
-          escapeValue: false, // React is XSS-safe
-        },
-        detection: {
-            order: ['localStorage', 'navigator', 'htmlTag'],
-            caches: ['localStorage'],
-        },
-        react: {
-          useSuspense: true,
-        }
-      });
-})();
+const isBrowser = typeof window !== 'undefined';
 
-export default initPromise;
-// Also export the configured i18n instance for use with I18nextProvider
+i18n.use(initReactI18next);
+
+if (isBrowser) {
+  i18n.use(LanguageDetector);
+}
+
+void i18n.init({
+  lng: isBrowser ? undefined : 'pl',
+  fallbackLng: 'pl',
+  resources: {
+    pl: { translation: plTranslations },
+    en: { translation: enTranslations },
+  },
+  defaultNS: 'translation',
+  interpolation: {
+    escapeValue: false,
+  },
+  detection: {
+    order: ['localStorage', 'navigator', 'htmlTag'],
+    caches: ['localStorage'],
+  },
+  react: {
+    useSuspense: false,
+  },
+  initImmediate: true,
+});
+
+export default Promise.resolve(i18n);
 export { i18n };

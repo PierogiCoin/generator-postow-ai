@@ -7,3 +7,10 @@ docs
 Dockerfile*
 railway.toml
 gen-lang-client-*.json
+dist
+.next
+audit
+server/node_modules
+server/logs
+server/.env
+tsconfig.tsbuildinfo

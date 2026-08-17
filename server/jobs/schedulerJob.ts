@@ -316,10 +316,15 @@ async function processEvergreenQueue() {
   }
 }
 
+/** Jedna tura schedulera — do Vercel Cron (bez setInterval na serverless). */
+export async function runSchedulerTick(): Promise<void> {
+  await processScheduledPosts();
+  await processEvergreenQueue();
+}
+
 export function startSchedulerJob(): void {
   setInterval(() => {
-    void processScheduledPosts();
-    void processEvergreenQueue();
+    void runSchedulerTick();
   }, 60000);
-  logger.info('🚀 Automat publikujący (Scheduler + Evergreen) został uruchomiony.');
+  logger.info('[Scheduler] Automat publikujący (Scheduler + Evergreen) został uruchomiony.');
 }

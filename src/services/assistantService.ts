@@ -24,11 +24,22 @@ import { buildAntiSlopBlock } from '../prompts/plAntiSlop';
 
 export const getTopicSuggestions = async (currentTopic: string, prompt: string, userId: string): Promise<string[]> => {
     try {
+        const locale = getAppLocale();
         return await generateJson<string[]>({
             model: "gemini-flash-latest",
-            contents: `You are a creative content strategist. Based on the current topic: "${currentTopic}", suggest 5 more specific, trending, or alternative topic ideas that follow this user request: "${prompt}". Return only a JSON array of strings.`,
+            contents: `Jesteś elitarnym strategiem content marketingu i copywriterem viralowych postów.
+            Użytkownik pracuje nad tematem: "${currentTopic || 'Brak sprecyzowanego tematu'}".
+            Życzenie użytkownika co do modyfikacji: "${prompt || 'zaproponuj 5 mocnych, chwytliwych tematów z wysokim CTR i zaangażowaniem'}".
+            
+            Zaproponuj 5 konkretnych, magnetycznych tematów postów (haczyków tematycznych), które:
+            1. Natychmiast zatrzymują uwagę odbiorcy w pierwszych 2 sekundach (Hook).
+            2. Obiecują konkretną wartość, rozwiązanie problemu lub ciekawe case study.
+            3. Są pozbawione sztucznego marketingowego żargonu ("slop").
+            
+            JĘZYK: Wszystkie propozycje MUSZĄ być w naturalnym języku interfejsu: ${locale.startsWith('pl') ? 'polskim' : locale}.
+            Zwróć dokładnie jako tablicę JSON 5 stringów.`,
         }, userId);
-    } catch (e) {
+    } catch {
         return [];
     }
 };

@@ -11,6 +11,9 @@ export async function uploadBrandAsset(
   type: BrandAssetType,
   userId: string
 ): Promise<string> {
+  if (userId === 'guest_user_demo') {
+    return URL.createObjectURL(file);
+  }
   const supabase = getSupabase();
   const ext = file.name.split('.').pop()?.toLowerCase() || 'png';
   const filePath = `${userId}/brand/${type}/${uuidv4()}.${ext}`;
@@ -41,7 +44,7 @@ export async function uploadBrandAsset(
  * Upload wygenerowanej / edytowanej grafiki (data URL lub blob URL) do Supabase Storage.
  */
 export async function uploadGeneratedImage(imageUrl: string, userId: string): Promise<string> {
-  if (!imageUrl.startsWith('data:') && !imageUrl.startsWith('blob:')) {
+  if (userId === 'guest_user_demo' || (!imageUrl.startsWith('data:') && !imageUrl.startsWith('blob:'))) {
     return imageUrl;
   }
 

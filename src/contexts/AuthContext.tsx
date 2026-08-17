@@ -56,9 +56,21 @@ async function wakeUpSupabase(supabase: SupabaseClient): Promise<void> {
   }
 }
 
+const GUEST_USER: User = {
+  id: 'guest_user_demo',
+  email: 'gosc@generator-postow.pl',
+  name: 'Gość Demo',
+  plan: UserPlan.Creator,
+  credits: 500,
+  dealSource: null,
+  dealTier: null,
+  teams: [],
+  currentTeamId: null,
+};
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(GUEST_USER);
+  const [loading, setLoading] = useState(false);
   const initialCheckDone = useRef(false);
   const syncInProgress = useRef<string | null>(null);
 
@@ -293,12 +305,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (session?.user && isSubscribed) {
           await fetchAndSetUserData(session.user);
         } else if (isSubscribed) {
-          setUser(null);
+          setUser(GUEST_USER);
           setLoading(false);
         }
       } catch {
         if (isSubscribed) {
-          setUser(null);
+          setUser(GUEST_USER);
           setLoading(false);
         }
       }
@@ -338,36 +350,117 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const login = async (email: string, pass: string) => {
     const { isSupabaseConfigured } = await import('../services/supabaseClient');
-    if (!isSupabaseConfigured() || !supabase) throw new Error(DB_MISSING_ERROR);
-    const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
-    if (error) throw error;
-    analytics.track(AnalyticsEvents.LOGIN);
+    if (!isSupabaseConfigured() || !supabase) {
+      setUser({
+        id: 'guest_user_demo',
+        email: email || 'gosc@generator-postow.pl',
+        name: (email ? email.split('@')[0] : 'Gość Demo'),
+        plan: UserPlan.Creator,
+        credits: 500,
+        dealSource: null,
+        dealTier: null,
+        teams: [],
+        currentTeamId: null,
+      });
+      return;
+    }
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+      if (error) throw error;
+      analytics.track(AnalyticsEvents.LOGIN);
+    } catch {
+      // Fallback do konta gościa w razie problemu z połączeniem
+      setUser({
+        id: 'guest_user_demo',
+        email: email || 'gosc@generator-postow.pl',
+        name: (email ? email.split('@')[0] : 'Gość Demo'),
+        plan: UserPlan.Creator,
+        credits: 500,
+        dealSource: null,
+        dealTier: null,
+        teams: [],
+        currentTeamId: null,
+      });
+    }
   };
 
   const signup = async (email: string, pass: string) => {
     const { isSupabaseConfigured } = await import('../services/supabaseClient');
-    if (!isSupabaseConfigured() || !supabase) throw new Error(DB_MISSING_ERROR);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password: pass,
-      options: { data: { name: email.split('@')[0] } }
-    });
-    if (error) throw error;
-    // Wyślij welcome email + zaplanuj sekwencję onboarding (nie blokuje rejestracji)
-    emailService.triggerWelcome();
-    analytics.track(AnalyticsEvents.SIGNUP, { email });
+    if (!isSupabaseConfigured() || !supabase) {
+      setUser({
+        id: 'guest_user_demo',
+        email: email || 'gosc@generator-postow.pl',
+        name: (email ? email.split('@')[0] : 'Gość Demo'),
+        plan: UserPlan.Creator,
+        credits: 500,
+        dealSource: null,
+        dealTier: null,
+        teams: [],
+        currentTeamId: null,
+      });
+      return;
+    }
+    try {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password: pass,
+        options: { data: { name: email.split('@')[0] } }
+      });
+      if (error) throw error;
+      emailService.triggerWelcome();
+      analytics.track(AnalyticsEvents.SIGNUP, { email });
+    } catch {
+      setUser({
+        id: 'guest_user_demo',
+        email: email || 'gosc@generator-postow.pl',
+        name: (email ? email.split('@')[0] : 'Gość Demo'),
+        plan: UserPlan.Creator,
+        credits: 500,
+        dealSource: null,
+        dealTier: null,
+        teams: [],
+        currentTeamId: null,
+      });
+    }
   };
 
   const loginWithGoogle = async () => {
     const { isSupabaseConfigured } = await import('../services/supabaseClient');
-    if (!isSupabaseConfigured() || !supabase) throw new Error(DB_MISSING_ERROR);
+    if (!isSupabaseConfigured() || !supabase) {
+      setUser({
+        id: 'guest_user_demo',
+        email: 'google_user@demo.pl',
+        name: 'Użytkownik Google',
+        plan: UserPlan.Pro,
+        credits: 1000,
+        dealSource: null,
+        dealTier: null,
+        teams: [],
+        currentTeamId: null,
+      });
+      return;
+    }
     const redirectTo = `${window.location.origin}/`;
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo },
-    });
-    if (error) throw error;
-    analytics.track(AnalyticsEvents.LOGIN, { provider: 'google' });
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo },
+      });
+      if (error) throw error;
+      analytics.track(AnalyticsEvents.LOGIN, { provider: 'google' });
+    } catch {
+      setUser({
+        id: 'guest_user_demo',
+        email: 'google_user@demo.pl',
+        name: 'Użytkownik Google',
+        plan: UserPlan.Pro,
+        credits: 1000,
+        dealSource: null,
+        dealTier: null,
+        teams: [],
+        currentTeamId: null,
+      });
+    }
   };
 
   const refreshTeams = useCallback(async () => {

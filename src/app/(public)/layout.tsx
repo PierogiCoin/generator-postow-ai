@@ -27,7 +27,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   const social = useSocialConnectionsHandlers();
   const videoStory = useVideoStoryHandlers();
   const pathname = usePathname();
-  const isHomePage = pathname === '/' || pathname === '/pricing';
+  const isHomePage = pathname === '/pricing';
   const isDealSurface = pathname === '/deal' || pathname === '/redeem';
   const hideAppChrome = isHomePage || isDealSurface;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateGenerationCredits, CREDIT_COSTS } from '@/config/creditCosts';
+import { estimateGenerationCredits, CREDIT_COSTS, honestUsageLimits } from '@/config/creditCosts';
 import { FormData, GenerationMode, GenerationType, Platform, Tone, ContentType, VisualStyle, AIModel, ContentLanguage } from '@/types';
 
 const baseFormData = (): FormData => ({
@@ -31,6 +31,12 @@ describe('estimateGenerationCredits', () => {
       generationMode: GenerationMode.MultiVariant,
     });
     expect(cost).toBe(CREDIT_COSTS.generatePost * 3);
+  });
+
+  it('honestUsageLimits tnie wideo do capu, nie do floor(kredyty/200)', () => {
+    expect(honestUsageLimits(2200, 4, 20).video).toBe(4);
+    expect(honestUsageLimits(800, 0, 5).video).toBe(0);
+    expect(honestUsageLimits(200, 10, 1).video).toBe(1);
   });
 
   it('wideo kosztuje generateVideo + generatePost', () => {

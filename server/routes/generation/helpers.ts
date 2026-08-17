@@ -25,6 +25,7 @@ export async function runTextGeneration(
     topK: config?.topK as number | undefined,
     stopSequences: config?.stopSequences as string[] | undefined,
     responseMimeType: config?.responseMimeType as string | undefined,
+    responseSchema: config?.responseSchema as unknown | undefined,
   };
 
   const tools = config?.tools as unknown[] | undefined;

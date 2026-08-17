@@ -13,7 +13,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { PricingModal } from './PricingModal';
 import { CreditBank } from './CreditBank';
-import { getPlanByUserPlan } from '@/config/subscriptionPlans';
+import { creditPoolForUser } from '@/config/subscriptionPlans';
 import { UserPlan } from '../types';
 
 interface UsageStats {
@@ -69,8 +69,11 @@ export function UsageMonitor() {
     );
   }
 
-  const planConfig = getPlanByUserPlan((user?.plan as UserPlan) || UserPlan.Free);
-  const maxCredits = planConfig.credits;
+  const maxCredits = creditPoolForUser(
+    (user?.plan as UserPlan) || UserPlan.Free,
+    user?.dealSource,
+    user?.dealTier
+  );
   const creditsRemaining = user?.credits ?? maxCredits;
   const creditsUsed = stats?.totalCreditsUsed ?? Math.max(0, maxCredits - creditsRemaining);
   const usagePercent = maxCredits > 0 ? (creditsUsed / maxCredits) * 100 : 0;

@@ -92,88 +92,92 @@ export const PerformancePredictionDisplay: React.FC<{
   return (
     <div
       ref={rootRef}
-      className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-md rounded-[2.5rem] border border-white/10 p-8 space-y-8"
+      className="bg-white/80 dark:bg-[#070e14]/90 backdrop-blur-xl rounded-2xl border border-slate-200/90 dark:border-white/10 p-6 space-y-6 shadow-xl shadow-slate-900/5 animate-fade-in"
     >
-      <div className="perf-header flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-gradient-to-tr from-blue-500 to-indigo-700 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-indigo-500/20">
-            <TrendingUpIcon className="w-6 h-6" />
+      {/* Header */}
+      <div className="perf-header flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-gradient-to-tr from-emerald-500 to-teal-700 rounded-xl flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+            <TrendingUpIcon className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">
+            <h4 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
               Prognoza Wyników AI
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-black uppercase tracking-widest">
-              Analiza prawdopodobieństwa sukcesu
+            <p className="text-xs text-slate-400 font-medium">
+              Predykcja zaangażowania i potencjału viralowego
             </p>
           </div>
         </div>
-        <div className="px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 rounded-xl text-indigo-600 dark:text-indigo-400 text-xs font-black uppercase tracking-widest">
-          Alpha v0.1
+        <div className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/25 rounded-full text-emerald-400 text-xs font-bold uppercase tracking-wider">
+          AI Analiza
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {/* 3 Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {metrics.map((m) => (
-          <div key={`metric-${m.label}`} className="perf-metric relative group">
-            <div className="flex justify-between items-end mb-3">
-              <span className="text-xs font-black text-slate-500 uppercase tracking-widest">{m.label}</span>
-              <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">{m.value}%</span>
+          <div key={`metric-${m.label}`} className="perf-metric p-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{m.label}</span>
+              <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums">{m.value}%</span>
             </div>
-            <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-1 shadow-inner">
+            <div className="h-2 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
               <div
-                className={`perf-bar-fill h-full rounded-full bg-gradient-to-r ${m.color} shadow-lg`}
+                className={`perf-bar-fill h-full rounded-full bg-gradient-to-r ${m.color}`}
                 data-value={m.value}
-                style={{ width: '0%' }}
+                style={{ width: `${m.value}%` }}
               />
             </div>
-            <div className="mt-3 flex items-center gap-2">
-              <div className={`w-2 h-2 rounded-full bg-gradient-to-r ${m.color}`} />
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{m.text}</span>
+            <div className="mt-2 flex items-center gap-1.5">
+              <span className="text-[11px] font-extrabold uppercase text-[var(--hero-accent)]">{m.text}</span>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-        <div className="space-y-4">
-          <h5 className="flex items-center gap-2 text-xs font-black text-slate-500 uppercase tracking-widest">
-            <SparklesIcon className="w-4 h-4 text-amber-500" />
-            Wskazówki Optymalizacyjne
+      {/* Tips & Insights Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        {/* Tips */}
+        <div className="space-y-2.5">
+          <h5 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <SparklesIcon className="w-3.5 h-3.5 text-amber-400" />
+            <span>Wskazówki Optymalizacyjne</span>
           </h5>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {result.tips.map((tip, idx) => (
               <div
                 key={idx}
-                className="perf-tip flex gap-4 p-4 bg-white/50 dark:bg-slate-800/30 rounded-2xl border border-white/10"
+                className="perf-tip flex gap-3 p-3 bg-white dark:bg-white/[0.03] rounded-xl border border-slate-200/70 dark:border-white/10 shadow-sm"
               >
                 <span
-                  className={`text-[10px] font-black px-2 py-1 rounded-lg uppercase self-start ${
-                    tip.impact === 'High' ? 'bg-green-100 text-green-600' : 'bg-blue-100 text-blue-600'
+                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase self-start shrink-0 ${
+                    tip.impact === 'High' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-sky-500/10 text-sky-400 border border-sky-500/20'
                   }`}
                 >
                   {tip.impact}
                 </span>
-                <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">{tip.text}</p>
+                <p className="text-xs text-slate-700 dark:text-slate-200 font-medium leading-relaxed">{tip.text}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="space-y-4">
-          <h5 className="flex items-center gap-2 text-xs font-black text-slate-500 uppercase tracking-widest">
-            <BulbIcon className="w-4 h-4 text-blue-500" />
-            Głębokie Insights
+        {/* Insights */}
+        <div className="space-y-2.5">
+          <h5 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <BulbIcon className="w-3.5 h-3.5 text-sky-400" />
+            <span>Wnioski i Potencjał</span>
           </h5>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {result.insights.map((ins, idx) => (
               <div
                 key={idx}
-                className="perf-insight p-4 bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl border border-blue-100/30 dark:border-blue-800/20"
+                className="perf-insight p-3 bg-white dark:bg-white/[0.03] rounded-xl border border-slate-200/70 dark:border-white/10 shadow-sm"
               >
-                <p className="text-xs text-blue-800 dark:text-blue-300 font-medium flex gap-3">
-                  <span className="text-blue-500">•</span>
-                  {ins.text}
+                <p className="text-xs text-slate-700 dark:text-slate-200 font-medium flex gap-2">
+                  <span className="text-[var(--hero-accent)] font-bold shrink-0">✦</span>
+                  <span>{ins.text}</span>
                 </p>
               </div>
             ))}

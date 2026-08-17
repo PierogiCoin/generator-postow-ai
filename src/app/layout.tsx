@@ -14,10 +14,14 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Generator Postów AI — Twórz viralowe posty social media z AI',
-  description: 'Generator Postów AI — twórz angażujące posty na Facebook, Instagram, TikTok, LinkedIn i X w sekundy. AI optymalizuje treść pod każdą platformę, generuje wideo, obrazy i planuje publikację.',
+  title: {
+    default: 'AI Content Pro — Przestań tracić godziny na posty, które brzmią jak ChatGPT',
+    template: '%s — AI Content Pro',
+  },
+  description:
+    'W 30 sekund dostajesz treść pod swoją branżę, w tonie marki — gotową do publikacji. Bez karty.',
   keywords: 'generator postów, AI posty, social media AI, content generator, Facebook posty AI, Instagram AI, TikTok AI, LinkedIn AI, automatyzacja social media, AI content marketing',
-  authors: [{ name: 'Generator Postów AI' }],
+  authors: [{ name: 'AI Content Pro' }],
   robots: 'index, follow, max-image-preview:large',
   alternates: {
     canonical: 'https://generatorpostow.ai/',
@@ -26,9 +30,10 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'pl_PL',
     url: 'https://generatorpostow.ai/',
-    title: 'Generator Postów AI — Twórz viralowe posty social media z AI',
-    description: 'Twórz angażujące posty na wszystkie platformy social media w sekundy. AI optymalizuje treść, generuje wideo i obrazy, planuje publikację.',
-    siteName: 'Generator Postów AI',
+    title: 'AI Content Pro — Przestań tracić godziny na posty, które brzmią jak ChatGPT',
+    description:
+      'W 30 sekund dostajesz treść pod swoją branżę, w tonie marki — gotową do publikacji. Bez karty.',
+    siteName: 'AI Content Pro',
     images: [{
       url: 'https://generatorpostow.ai/og-image.png',
       width: 1200,
@@ -37,8 +42,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Generator Postów AI — Twórz viralowe posty social media z AI',
-    description: 'Twórz angażujące posty na wszystkie platformy social media w sekundy. AI optymalizuje treść, generuje wideo i obrazy.',
+    title: 'AI Content Pro — Przestań tracić godziny na posty, które brzmią jak ChatGPT',
+    description:
+      'W 30 sekund dostajesz treść pod swoją branżę, w tonie marki — gotową do publikacji. Bez karty.',
     images: ['https://generatorpostow.ai/og-image.png'],
   },
   icons: {
@@ -60,10 +66,10 @@ export default function RootLayout({
           "@graph": [
             {
               "@type": "SoftwareApplication",
-              "name": "Generator Postów AI",
+              "name": "AI Content Pro",
               "applicationCategory": "BusinessApplication",
               "operatingSystem": "Web",
-              "description": "Twórz angażujące posty na Facebook, Instagram, TikTok, LinkedIn i X w sekundy. AI optymalizuje treść pod każdą platformę, generuje wideo, obrazy i planuje publikację.",
+              "description": "W 30 sekund dostajesz treść pod swoją branżę, w tonie marki — gotową do publikacji. Bez karty.",
               "url": "https://generatorpostow.ai/",
               "offers": {
                 "@type": "Offer",
@@ -73,7 +79,7 @@ export default function RootLayout({
             },
             {
               "@type": "Organization",
-              "name": "Generator Postów AI",
+              "name": "AI Content Pro",
               "url": "https://generatorpostow.ai/",
               "logo": "https://generatorpostow.ai/favicon.svg",
               "sameAs": [

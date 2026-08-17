@@ -12,6 +12,7 @@ import { useAppHandlers } from '@/hooks/useAppHandlers';
 import { useNotifications } from '@/hooks/useNotifications';
 import { UserPlan, Platform, GenerationType } from '@/types'; // Import Platform and GenerationType
 import { platformConfig } from '@/config/platformConfig'; // Import platformConfig
+import { planMeetsWithDeal } from '@/config/navConfig';
 import type { StrategicAuditReport, IntelligentCalendarPlanItem, AudiencePersona } from '@/types';
 
 // Icons
@@ -533,7 +534,12 @@ export const AIStrategistView: React.FC = () => {
 
     const { brandVoiceProfiles } = useDataStore();
 
-    const isStrategistEnabled = [UserPlan.Pro, UserPlan.Agency, UserPlan.Business, UserPlan.Enterprise, UserPlan.Lifetime].includes(userPlan);
+    const isStrategistEnabled = planMeetsWithDeal(
+      userPlan,
+      UserPlan.Pro,
+      user?.dealTier,
+      user?.dealSource
+    );
 
     if (!isStrategistEnabled) {
         return <LockedState />;

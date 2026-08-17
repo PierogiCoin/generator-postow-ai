@@ -67,7 +67,7 @@ export function loadEnv(): Env {
     logger.warn('Brak GOOGLE_API_KEY w .env - używam mocka do builda');
   }
 
-  const supabaseServiceKey = data.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_KEY;
+  const supabaseServiceKey = data.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseServiceKey) {
     logger.warn('Brak konfiguracji Supabase w .env (SUPABASE_SERVICE_KEY) - używam mocka');
   }
