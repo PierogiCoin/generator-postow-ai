@@ -20,7 +20,7 @@ export const BrandMemoryQuickCard: React.FC = () => {
 
   return (
     <section
-      className="p-6 border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70 space-y-4"
+      className="space-y-4 rounded-2xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-[#0a1220]/70"
       aria-label="Pamięć marki"
     >
       <div className="flex items-start justify-between gap-3">
@@ -29,7 +29,7 @@ export const BrandMemoryQuickCard: React.FC = () => {
             Pamięć marki
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-            Wklej menu, opis lokalu albo FAQ — AI użyje tego przy kolejnych postach.
+            Wklej brief, opis marki albo FAQ — AI użyje tego przy kolejnych kampaniach.
           </p>
         </div>
         <div

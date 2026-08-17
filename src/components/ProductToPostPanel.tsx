@@ -82,7 +82,7 @@ export const ProductToPostPanel: React.FC = () => {
   };
 
   return (
-    <div className="p-6 md:p-8 border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70">
+    <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-[#0a1220]/70">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -96,7 +96,7 @@ export const ProductToPostPanel: React.FC = () => {
           <SparklesIcon className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-display text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">Produkt → Post</p>
+          <p className="font-display text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">Produkt → Wariant</p>
           <p className="text-xs text-slate-500">
             Shopify / Woo / własny sklep — wklej dane produktu
           </p>
@@ -149,7 +149,7 @@ export const ProductToPostPanel: React.FC = () => {
             fullWidth
             className="bg-emerald-600 hover:bg-emerald-700"
           >
-            {isLoading ? 'Generuję…' : 'Zrób post z produktu'}
+            {isLoading ? 'Generuję…' : 'Przygotuj wariant produktu'}
           </ModernButton>
         </div>
       )}

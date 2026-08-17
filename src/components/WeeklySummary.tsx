@@ -51,13 +51,13 @@ export const WeeklySummary: React.FC = () => {
 
     if (isEmpty) {
         return (
-            <Surface className="p-5 sm:p-6">
+            <Surface className="rounded-2xl p-6">
                 <DashPanelHeader
                     icon={<SparklesIcon className="size-4" />}
                     title="Podsumowanie tygodnia"
                 />
                 <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Wygeneruj pierwszy post, aby zobaczyć statystyki tygodnia.
+                    Dodaj pierwszy brief, aby zobaczyć statystyki kampanii.
                 </p>
                 <button
                     type="button"
@@ -65,7 +65,7 @@ export const WeeklySummary: React.FC = () => {
                     className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold hover:brightness-110 transition-[filter]"
                     style={{ color: 'var(--hero-accent)' }}
                 >
-                    Generuj post <ArrowRight className="size-3.5" />
+                    Wygeneruj warianty <ArrowRight className="size-3.5" />
                 </button>
             </Surface>
         );
@@ -74,7 +74,7 @@ export const WeeklySummary: React.FC = () => {
     if (!summary) return null;
 
     return (
-        <Surface accent className="p-5 sm:p-6">
+        <Surface accent className="rounded-2xl p-6">
             <DashPanelHeader
                 icon={<SparklesIcon className="size-4" />}
                 title="Podsumowanie tygodnia"

@@ -52,7 +52,8 @@ export function activateOnboardingGuide(userId: string): void {
 }
 
 export function isOnboardingGuideActive(userId: string): boolean {
-  return localStorage.getItem(`${GUIDE_KEY_PREFIX}${userId}`) === 'true';
+  if (typeof window === 'undefined') return false;
+  return window.localStorage.getItem(`${GUIDE_KEY_PREFIX}${userId}`) === 'true';
 }
 
 export function dismissOnboardingGuide(userId: string): void {

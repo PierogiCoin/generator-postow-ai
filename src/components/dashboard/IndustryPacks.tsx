@@ -8,6 +8,7 @@ import { setUserNiche } from '@/utils/userNiche';
 import { getUserIndustryIds, toggleUserIndustry, addUserIndustry, formatIndustriesLabel } from '@/utils/userIndustries';
 import type { IndustrySubNicheDef, IndustryPackId } from '@/shared/industryPacks';
 import { Utensils, Scissors, Rocket, ShoppingCart, Dumbbell, Shirt, BookOpen, Wallet, Plus, ArrowRight } from 'lucide-react';
+import { buildGeneratorPrefill } from '@/utils/generatorPrefill';
 
 const PACK_LUCIDE_ICONS: Record<string, React.ElementType> = {
   'pl-lokal': Utensils,
@@ -115,11 +116,7 @@ export const IndustryPacks: React.FC<{ niche: string; userId?: string | null }> 
     if (userId) {
       void addUserIndustry(pack.id, { userId, syncRemote: true });
     }
-    const params = new URLSearchParams();
-    if (topic) params.set('topic', topic);
-    params.set('niche', pack.id);
-    params.set('audience', audience);
-    router.push(`/generator?${params.toString()}`);
+    router.push(buildGeneratorPrefill({ topic, niche: pack.id, audience }));
   };
 
   return (
@@ -147,7 +144,7 @@ export const IndustryPacks: React.FC<{ niche: string; userId?: string | null }> 
               key={pack.id}
               type="button"
               onClick={() => openPack(pack)}
-              className={`text-left p-5 border transition-colors group ${
+              className={`text-left flex min-h-[170px] flex-col rounded-2xl border p-6 transition-colors group ${
                 isPrimary
                   ? 'border-[color-mix(in_srgb,var(--hero-accent)_45%,transparent)] bg-[var(--hero-accent-soft)]'
                   : 'border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70 hover:border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)]'
@@ -167,7 +164,7 @@ export const IndustryPacks: React.FC<{ niche: string; userId?: string | null }> 
                 {pack.description}
               </p>
               <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold" style={{ color: 'var(--hero-accent)' }}>
-                Generuj posty <ArrowRight className="size-3" aria-hidden />
+                Przygotuj wariant <ArrowRight className="size-3" aria-hidden />
               </span>
             </button>
           );

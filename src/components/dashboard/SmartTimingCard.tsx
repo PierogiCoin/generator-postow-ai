@@ -7,6 +7,7 @@ import { Surface } from '@/components/ui/PageHeader';
 import { analyzeScheduleGaps, ScheduleGapAnalysis } from '@/services/intelligenceService';
 import { Platform } from '@/types';
 import { getUserNiche } from '@/utils/userNiche';
+import { buildGeneratorPrefill } from '@/utils/generatorPrefill';
 
 interface SmartTimingCardProps {
   userId: string;
@@ -43,7 +44,7 @@ export const SmartTimingCard: React.FC<SmartTimingCardProps> = ({ userId, niche 
   const bestSlot = data?.gapSlots?.[0];
 
   return (
-    <Surface className="p-5 relative overflow-hidden border border-emerald-500/30 bg-gradient-to-br from-emerald-500/[0.07] via-slate-900/40 to-[#071018] rounded-2xl shadow-lg shadow-emerald-950/20">
+    <Surface className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/[0.07] via-slate-900/40 to-[#071018] p-6 shadow-lg shadow-emerald-950/20">
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
@@ -85,10 +86,10 @@ export const SmartTimingCard: React.FC<SmartTimingCardProps> = ({ userId, niche 
 
           <button
             type="button"
-            onClick={() => router.push(`/generator?niche=${encodeURIComponent(effectiveNiche)}`)}
+            onClick={() => router.push(buildGeneratorPrefill({ niche: effectiveNiche }))}
             className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[var(--hero-accent)] text-white text-xs font-bold hover:brightness-110 active:scale-95 transition-all shadow-md shadow-emerald-500/20"
           >
-            <span>Zaplanuj post na ten slot</span>
+            <span>Zaplanuj publikację na ten slot</span>
             <ArrowRight className="size-3.5" />
           </button>
         </div>

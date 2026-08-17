@@ -77,25 +77,25 @@ export const StatsGrid: React.FC = () => {
   const scheduledThisWeek = scheduledPosts.filter((p) => p.scheduleTimestamp <= oneWeekFromNow).length;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <StatCell
         icon={RocketLaunchIcon}
         emptyIcon={FilePlus}
-        label="Wygenerowane treści"
+        label={t('dashboard.terminology.variants', 'Wygenerowane warianty')}
         value={stats?.totalGenerations || 0}
         trend={t('dashboard.stats.generationsTrend')}
-        emptyLabel="Jeszcze nie wygenerowałeś żadnej treści"
-        emptyCtaLabel="Stwórz pierwszy post"
+        emptyLabel={t('dashboard.terminology.firstBrief', 'Dodaj pierwszy brief')}
+        emptyCtaLabel={t('dashboard.terminology.generateVariants', 'Wygeneruj warianty')}
         onEmptyCta={() => navigate('/generator')}
         onClick={() => navigate('/generator')}
       />
       <StatCell
         icon={CalendarIcon}
         emptyIcon={CalendarPlus}
-        label="Zaplanowane posty"
+        label={t('dashboard.terminology.scheduledPublications', 'Zaplanowane publikacje')}
         value={scheduledThisWeek}
         trend={t('dashboard.stats.scheduledTrend')}
-        emptyLabel="Brak zaplanowanych postów w tym tygodniu"
+        emptyLabel="Brak zaplanowanych publikacji w tym tygodniu"
         emptyCtaLabel="Otwórz kalendarz"
         onEmptyCta={() => navigate('/calendar')}
         onClick={() => navigate('/calendar')}
@@ -103,7 +103,7 @@ export const StatsGrid: React.FC = () => {
       <StatCell
         icon={ClipboardDocumentListIcon}
         emptyIcon={PenLine}
-        label="Szkice w toku"
+        label={t('dashboard.terminology.briefsInProgress', 'Briefy w toku')}
         value={drafts.length}
         trend={t('dashboard.stats.draftsTrend')}
         emptyLabel="Brak zapisanych szkiców"

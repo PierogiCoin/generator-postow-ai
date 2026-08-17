@@ -108,7 +108,7 @@ function DashboardClientInner() {
     if (checkout === 'lifetime' || checkout === 'success' || checkout === 'trial') {
       notificationSystem.addToast(
         checkout === 'lifetime'
-          ? 'Lifetime Deal aktywowany! Czas na pierwszy post.'
+          ? 'Lifetime Deal aktywowany! Czas na pierwszy brief.'
           : checkout === 'trial'
             ? 'Trial Pro aktywowany.'
             : 'Płatność zakończona sukcesem.',
@@ -146,15 +146,15 @@ function DashboardClientInner() {
       <DashboardHero user={user} streak={streak} nichePack={nichePack} />
       <StatsGrid />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Lewa kolumna - Strategia, Trendy i Automatyzacje */}
-        <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
+        <div className="lg:col-span-8 flex flex-col gap-4 min-w-0">
           <TrendingHighlightsCard userId={user.id} niche={niche} />
           <StrategyAssistant />
 
           <div className="flex flex-col gap-3">
             <DashKicker>Automatyzacja & Źródła</DashKicker>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <RssToPostPanel />
               <ProductToPostPanel />
             </div>
@@ -165,7 +165,7 @@ function DashboardClientInner() {
         </div>
 
         {/* Prawa kolumna - Smart Timing, Stan konta, Publikacje */}
-        <aside className="lg:col-span-4 flex flex-col gap-5 min-w-0 lg:sticky lg:top-24">
+        <aside className="lg:col-span-4 flex flex-col gap-4 min-w-0 lg:sticky lg:top-24">
           <SmartTimingCard userId={user.id} niche={niche} />
           <SocialStatusCard />
           <UpcomingFeed

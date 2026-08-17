@@ -91,7 +91,7 @@ export const RssToPostPanel: React.FC = () => {
   };
 
   return (
-    <div className="p-6 md:p-8 border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0a1220]/70">
+    <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-[#0a1220]/70">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -109,7 +109,7 @@ export const RssToPostPanel: React.FC = () => {
             {t('rss.title', 'RSS / Blog → Post')}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            {t('rss.subtitle', 'Artykuł lub feed → gotowy szkic posta w generatorze')}
+            {t('rss.subtitle', 'Artykuł lub feed → gotowy szkic kampanii w generatorze')}
           </p>
         </div>
         <ChevronDownIcon
@@ -152,7 +152,7 @@ export const RssToPostPanel: React.FC = () => {
         >
           {isLoading
             ? t('rss.converting', 'Przetwarzam…')
-            : t('rss.convert', 'Zrób post z artykułu')}
+            : t('rss.convert', 'Przygotuj wariant z artykułu')}
         </ModernButton>
       </div>
     </div>

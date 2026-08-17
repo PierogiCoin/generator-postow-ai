@@ -6,6 +6,7 @@ import { Sparkles, TrendingUp, ArrowRight, Hash } from 'lucide-react';
 import { Surface } from '@/components/ui/PageHeader';
 import { discoverTrends } from '@/services/analysisService';
 import type { Trend } from '@/types';
+import { buildGeneratorPrefill } from '@/utils/generatorPrefill';
 
 interface TrendingHighlightsCardProps {
   userId: string;
@@ -38,14 +39,11 @@ export const TrendingHighlightsCard: React.FC<TrendingHighlightsCardProps> = ({ 
   }, [niche, userId]);
 
   const onUseTrend = (topic: string) => {
-    const params = new URLSearchParams();
-    params.set('topic', topic);
-    params.set('niche', niche);
-    router.push(`/generator?${params.toString()}`);
+    router.push(buildGeneratorPrefill({ topic, niche }));
   };
 
   return (
-    <Surface className="p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-[#071018]/90 shadow-xl shadow-slate-900/5 backdrop-blur-xl">
+    <Surface className="rounded-2xl border border-slate-200/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-[#071018]/90">
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-500/20 to-emerald-500/20 text-[var(--hero-accent)] flex items-center justify-center border border-sky-500/30">
@@ -106,7 +104,7 @@ export const TrendingHighlightsCard: React.FC<TrendingHighlightsCardProps> = ({ 
                 className="px-3.5 py-2 rounded-xl bg-[var(--hero-accent)] text-white text-xs font-bold shadow-sm hover:brightness-110 active:scale-95 transition-all shrink-0 flex items-center justify-center gap-1.5"
               >
                 <Sparkles className="size-3.5" />
-                <span>Generuj post</span>
+                <span>Przygotuj wariant</span>
               </button>
             </div>
           ))}

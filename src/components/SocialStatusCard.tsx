@@ -56,7 +56,7 @@ export const SocialStatusCard: React.FC = () => {
               : t('dashboard.social.connectedOnly', 'Połączone · auto-publikacja wyłączona');
 
     return (
-        <Surface className="p-5">
+        <Surface className="rounded-2xl p-6">
             <DashPanelHeader
                 icon={<Wifi className="size-4" />}
                 title={t('dashboard.social.title', 'Połączone konta')}
