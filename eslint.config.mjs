@@ -26,6 +26,42 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ['dist/', 'node_modules/', 'server/', 'scripts/', '.archive/', '.vercel/', 'tests/'],
+    files: ['*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['public/sw.js'],
+    languageOptions: {
+      globals: {
+        URL: 'readonly',
+        Response: 'readonly',
+        caches: 'readonly',
+        fetch: 'readonly',
+        self: 'readonly',
+      },
+    },
+  },
+  {
+    ignores: [
+      '.next/',
+      '.next-auth-verify/',
+      '.playwright-mcp/',
+      '.kombai/tmp/',
+      'dist/',
+      'node_modules/',
+      'src/vendor/html-to-image/',
+      'server/',
+      'scripts/',
+      '.archive/',
+      '.vercel/',
+      '.qa-socja-local/',
+      'tests/',
+      'tailwind.config.cjs',
+      'postcss.config.cjs',
+    ],
   }
 );
