@@ -12,7 +12,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      include: ['utils/**', 'api/_lib/**', 'server/lib/**', 'server/middleware/**'],
+      include: ['src/utils/**', 'src/app/api/**', 'server/lib/**', 'server/middleware/**'],
     },
   },
   resolve: {

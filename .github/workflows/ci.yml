@@ -33,10 +33,16 @@ jobs:
         working-directory: server
 
       - name: Unit tests
-        run: npm run test
+        run: npm run test -- --maxWorkers=2
+
+      - name: ESLint
+        run: npm run lint
 
       - name: TypeScript check (frontend)
         run: npm run typecheck
+
+      - name: TypeScript check (server)
+        run: npx tsc --noEmit -p server/tsconfig.json
 
       - name: Production build
         run: npm run build

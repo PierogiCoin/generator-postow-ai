@@ -51,6 +51,4 @@ server/gen-lang-client-*.json
 
 .local-backup/
 
-gen-lang-client-*.json
-.env*
 .qa-socja-local/

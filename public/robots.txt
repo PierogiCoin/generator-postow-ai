@@ -7,6 +7,24 @@ Disallow: /generator
 Disallow: /calendar
 Disallow: /analytics
 Disallow: /account
+Disallow: /analyzer
+Disallow: /brand-voice
+Disallow: /competitors
+Disallow: /operations
+Disallow: /social-intelligence
+Disallow: /storyboard
+Disallow: /strategist
+Disallow: /trends
+Disallow: /redeem
+Disallow: /reset-password
+Disallow: /calendar-review
+Disallow: /login-review
+Disallow: /setup-review
+Disallow: /operations-fixture
+Disallow: /remotion-layout-fixture
+Disallow: /result-panel-fixture
+Disallow: /prototype
+Disallow: /prototypes
 Disallow: /api/
 
 # Sitemap

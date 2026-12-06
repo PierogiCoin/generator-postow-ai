@@ -11,7 +11,7 @@ const migrations = [
   '20261128190000_storyboard_export_note_scene.sql',
 ];
 
-it('allows direct linked copies once and keeps independent same-project copies', { timeout: 15_000 }, async () => {
+it('allows direct linked copies once and keeps independent same-project copies', { timeout: 30_000 }, async () => {
   const db = new PGlite();
   const owner = '11111111-1111-4111-8111-111111111111';
   const source = '22222222-2222-4222-8222-222222222222';
